@@ -1,0 +1,43 @@
+      subroutine READMK
+      integer INS, I1, I2, I3, MKR, M1, M2, RMK, NRM, STV
+      integer SC1, SC2, SC3
+      common /INS/ INS(24), I1, I2, I3
+      common /MKR/ MKR(500), M1, M2
+      common /RMK/ RMK(250)
+      common /NRM/ NRM
+      common /STV/ STV
+      common /SCANER/ SC1, SC2, SC3
+      if (STV .eq. 1) go to 10
+      M1 = 0
+      M2 = 0
+      STV = 1
+   10 N1 = SC1
+   15 if (SC1 .ge. I3) go to 20
+      call SCAN
+      if (SC2 .ne. 22) go to 15
+      N2 = SC1 - 2
+      K = 1
+      go to 25
+   20 N2 = I3
+      K = 0
+   25 N3 = N2 - N1 + 1
+      N4 = M1 + 1
+      if (M1 + N3 .le. 3000) go to 30
+      IERR = 90
+      go to 60
+   30 call RNSYMB(INS, N1, MKR, N4, N3)
+      M1 = M1 + N3
+      if (K .eq. 1) go to 40
+      call GETSTR(IG)
+      SC1 = I2
+      go to 10
+   40 if (M2 + 1 .eq. NRM) go to 50
+      IERR = 91
+      go to 60
+   50 N5 = 2 * NRM - 1
+      call RNSYMB(M1, 5, RMK, N5, 2)
+      M2 = NRM
+      go to 99
+   60 call KLAIDA(IERR)
+   99 return
+      end
