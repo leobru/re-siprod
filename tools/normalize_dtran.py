@@ -59,6 +59,8 @@ def normalize_line(raw: str, aliases: dict[str, str], *, strip_ntr_mode: bool) -
         label, rest = "", s
 
     rest = expand_aliases(rest.strip(), aliases)
+    # Strip trailing DTRAN literal annotations (.=I6, .=6H(//,19, ...) before splitting commas.
+    rest = re.sub(r"\.=.*$", "", rest)
     parts = rest.split(",")
     rest = ",".join(strip_annotations(p) if i else p for i, p in enumerate(parts))
     rest = re.sub(r"(\*[A-Za-z0-9*/]+(?:\+\d+)?)\.\1", r"\1", rest)
