@@ -1,2 +1,8 @@
 build/
 *.err
+recovered/
+cgen/
+experiments/
+__pycache__/
+.pytest_cache/
+*.deftn
