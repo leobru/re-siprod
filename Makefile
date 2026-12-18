@@ -3,7 +3,8 @@
 #   make            DTRAN listings of all library modules + loader maps
 #   make dtran      build/<module>.dtran for every dtr/<module>.dtr (dubna, siprod.bin)
 #   make loadmaps   tests/siprod/loadmap-{dispak,dubna}.txt
-#   make test       regression cases, wiki corpus
+#   make test       regression cases, wiki corpus, TURINYS harness
+#   make toc        unused TOC (BEGTUR/WRITUR/ENDTUR/BEGPUS) harnesses
 #   make coverage   labels of static modules no regression case executes
 #   make compare-libs  compare with the older copy on disk 2048 (*LIBRARY:20)
 #   make clean      remove build/
@@ -24,7 +25,7 @@ DTRAN := $(patsubst dtr/%.dtr,build/%.dtran,$(DTR))
 
 .DELETE_ON_ERROR:
 
-.PHONY: all dtran loadmaps test regress corpus coverage compare-libs clean
+.PHONY: all dtran loadmaps test regress corpus toc coverage compare-libs clean
 
 all: dtran loadmaps
 
@@ -39,7 +40,7 @@ loadmaps: tests/siprod/loadmap-dispak.txt
 tests/siprod/loadmap-dispak.txt: tests/siprod/loadmap.sh tests/siprod/run.sh siprod.bin
 	tests/siprod/loadmap.sh
 
-test: regress corpus
+test: regress corpus toc
 
 regress:
 	tests/siprod/run_all.sh
@@ -47,6 +48,9 @@ regress:
 corpus:
 	@if [ -d '$(WIKI)' ]; then tests/siprod/corpus.sh '$(WIKI)'; \
 	else echo "corpus: $(WIKI) not found, skipped"; fi
+
+toc:
+	tests/siprod/toc_all.sh
 
 coverage: dtran
 	$(PYTHON) tools/siprod_labels.py
