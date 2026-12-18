@@ -1,3 +1,12 @@
+C=======================================================================
+C     NAMENF - Read and emit the centered title card for a *NOT block.
+C
+C     Narrows margins to (5, PAGE(2)-10) via CSTRIN, reads the title
+C     card via GETSTR, emits '*2/*T<title>', restores full width
+C     (1, PAGE(2)), and appends '*2/'.
+C
+C     Parameters: none (reads /PAGE/; updates /INS/, /KORT/, /EGO/).
+C=======================================================================
       subroutine NAMENF
       integer INS, I1, I2, I3, SC1, SC2, SC3, PAGE, W1, W2, P, M4(14)
       common /INS/ INS(24), I1, I2, I3

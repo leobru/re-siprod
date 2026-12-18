@@ -1,3 +1,15 @@
+C=======================================================================
+C     ADRSEK - Compute sheet-image coordinates for the active cell
+C              (Lithuanian "adresas sekcijos" = cell address).
+C
+C     Unpacks left/right column bounds NRD(T1) and NRD(T1+1), adds
+C     left page margin P1 (plus 64 on right 2-up half when L3(3).ne.0)
+C     into A3..A4, and converts top line L1 and current line ND1 into
+C     22-word-per-line offsets A1, A2 in /ADR/.
+C
+C     Parameters: none (reads /NRD/, /TAB/, /PAGE/, /REGIM/, /LYG/,
+C                 /NDAB/; updates /ADR/).
+C=======================================================================
       subroutine ADRSEK
       integer L1, L2, L3, A1, A2, A3, A4, T1, T2, T3, T4, T5
       integer NRD, INR, P1, P2, ND1, ND2, REGIM, NL1, NL2

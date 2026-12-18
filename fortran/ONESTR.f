@@ -1,3 +1,14 @@
+C=======================================================================
+C     ONESTR - Estimate line height O3 of the *HCH top node box.
+C
+C     Temporarily copies the top-node text from /INS/ into /STR/, runs
+C     TARPOZ to find word boundaries, simulates greedy word wrapping
+C     at width O2-4 to count wrapped lines, sets O3 (9 if single line),
+C     and restores /STR/.
+C
+C     Parameters: none (reads /INS/, /ONE/ O2; updates /ONE/ O3, /BEN/,
+C                 /RAI/; preserves /STR/).
+C=======================================================================
       subroutine ONESTR
       integer INS, I1, I2, I3, STR, IS1, IS2, IS3, R1, R2
       integer B1, B2, B3, B4, B5, O1, O2, O3, SC1, SC2, SC3, B

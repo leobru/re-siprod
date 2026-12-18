@@ -1,3 +1,21 @@
+C=======================================================================
+C     PAPRAP - Main parser and *RED generator for *SUB passports.
+C
+C     Reads passport cards via GETSTR until '$$' (COMCON(20)),
+C     recognizing section prefixes '0='..'10=':
+C       0=name: emits 'PODPROGRAMMA <name>' header and '=' underline.
+C       1=lang: emits language line and underlines it.
+C       2..5, 7..10: emits underlined section heading via RMAKR and
+C         copies body lines into EGO2.
+C       6=params: flushes buffer via TXTRED(1); lines starting with
+C         '=' are formatted into the 5-column parameter table (macros
+C         15..17: IMYA / TIP / VXO / VYX / NAZNACHENIE).
+C     Flushes accumulated cards in EGO2 through SPAUD when EGO3 >= 95
+C     or upon reaching '$$'.
+C
+C     Parameters: none (updates /EGO/, /INS/, /SCANER/, /RUSIS/).
+C     Errors: KLAIDA(300) if section index out of range 1..11.
+C=======================================================================
       subroutine PAPRAP
       integer COMCON, COMC2, EGO1, EGO2, EGO3, EGO4
       integer INS, INS1, INS2, INS3, RUSIS, SCAN1, SCAN2, SCAN3

@@ -1,3 +1,16 @@
+C=======================================================================
+C     TARPOZ - Locate inter-word gap positions in /STR/
+C              (Lithuanian "tarpu pozicijos" = space positions).
+C
+C     Scans STR(R2..IS3) for runs of at least B1=REGIM(3) consecutive
+C     blanks, recording up to 60 packed 1-byte gap positions in B4(10)
+C     and their count in B3. Sets R1 to the first non-blank column,
+C     B2 to the trailing blank count, and B5=1 if the line ends cleanly
+C     on a space (or B5=0 if the last word was split mid-word).
+C
+C     Parameters: none (reads /STR/, /RAI/ R2, /REGIM/; updates /BEN/,
+C                 /RAI/ R1).
+C=======================================================================
       subroutine TARPOZ
       integer B1, B2, B3, B4, B5, B6, STR, IS1, IS2, IS3
       integer R1, R2, REGIM, SC1, SC2, SC3, B

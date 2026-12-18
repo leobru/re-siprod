@@ -1,0 +1,77 @@
+C=======================================================================
+C     SKZONA / WRZONA - Read or write a 1024-word drum/disk zone via
+C                       BESM-6 extracode 070 (through page-aligned B).
+C
+C     Fortran signatures:
+C       SUBROUTINE SKZONA(BUF, NZON, NDEV)   ("skaityti zona" = read)
+C       SUBROUTINE WRZONA(BUF, NZON, NDEV)   ("rasyti zona"   = write)
+C
+C     Parameters:
+C       BUF  (out/in) - user 1024-word buffer array (need not be page-
+C                       aligned; copied to/from page-aligned buffer B).
+C       NZON (in)     - zone number (0..07777, placed in bits 12..1 of
+C                       the extracode 070 control word).
+C       NDEV (in)     - mathematical drum/disk/tape number (shifted
+C                       left 12 into bits 24..13 of the control word).
+C
+C     Not linked by SIPROD (bundled I/O utility in siprod.bin).
+C=======================================================================
+ SKZONA:,NAME,
+ B:,PU,1024              . page-aligned 1024-word I/O transfer buffer
+ BPAGE:,P/P,(B)16        . page number of B (B / 1024) for *70 word
+C
+C     Entry SKZONA(BUF, NZON, NDEV) - read zone -> B -> BUF
+C
+ ,STI,9                  . M9  = &NDEV; pop &NZON
+ ,STI,11                 . M11 = &NZON; pop &BUF
+ ,UTC,BUFPTR             .
+ ,STX,                   . BUFPTR = &BUF; pop caller saved_A
+ 10,VTM,                 . M10 = 0 (select READ template CWREAD)
+ DOIO:11,XTA,            . A = NZON
+ ,ATI,11                 . M11 = NZON (15-bit)
+ ,ITA,11                 . A = NZON (zero-extended)
+ 10,UTC,CWREAD           . select CWREAD (M10=0) or CWWRIT (M10=1)
+ ,AEX,                   . combine op/page template with zone number
+ ,UTC,CWWORK             .
+ ,ATX,                   . save partial control word in CWWORK
+ 9,XTA,                  . A = NDEV
+ ,ASN,64-12              . shift NDEV left 12 bits (bits 24..13)
+ ,UTC,CWWORK             .
+ ,AEX,                   . combine NDEV << 12 into control word
+ ,UTC,CWWORK             .
+ ,CTX,                   . store final control word (extracode 075)
+ ,UTC,CWWORK             .
+ ,*70,                   . execute extracode 070 zone I/O transfer
+ 10,V1M,RET              . if WRITE (M10=1), done
+ 11,VTM,76001B           . M11 = -1023 (copy 1024 words: B -> BUF)
+ RDCPY:,UTC,B            .
+ 11,XTA,1777B            . A = B[M11 + 1023]
+ ,WTC,BUFPTR             .
+ 11,ATX,1777B            . BUF[M11 + 1023] = A
+ 11,VLM,RDCPY            . loop 1024 times
+ RET:13,UJ,              . return
+C=======================================================================
+C     Entry WRZONA(BUF, NZON, NDEV) - copy BUF -> B, then write zone
+C=======================================================================
+ WRZONA:,ENTRY,
+ ,STI,9                  . M9  = &NDEV; pop &NZON
+ ,STI,11                 . M11 = &NZON; pop &BUF
+ ,UTC,BUFPTR             .
+ ,STX,                   . BUFPTR = &BUF; pop caller saved_A
+ 10,VTM,76001B           . M10 = -1023 (copy 1024 words: BUF -> B)
+ WRCPY:,WTC,BUFPTR       .
+ 10,XTA,1777B            . A = BUF[M10 + 1023]
+ ,UTC,B                  .
+ 10,ATX,1777B            . B[M10 + 1023] = A
+ 10,VLM,WRCPY            . loop 1024 times
+ 10,VTM,1                . M10 = 1 (select WRITE template CWWRIT)
+ ,UJ,DOIO                . build *70 control word and execute write
+C     Extracode 070 control words (Z01 = read, Z00 = write; page BPAGE)
+ CWWORK:,Z01,BPAGE       . working *70 control word
+ ,STI,                   . (right half overwritten before *70)
+ CWREAD:,Z01,BPAGE       . READ template (M10=0)
+ ,ATX,                   . right half = 0
+ CWWRIT:,Z00,BPAGE       . WRITE template (M10=1)
+ ,ATX,                   . right half = 0
+ BUFPTR:,BSS,1           . saved address of caller BUF array
+ ,END,

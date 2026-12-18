@@ -1,3 +1,17 @@
+C=======================================================================
+C     GETSTR - Read the next input card into /INS/ and find bounds.
+C
+C     When RUSIS=0, reads a punched card (72 significant chars) via
+C     READ 100. When RUSIS.ne.0, pops the next 14-word (84-char) card
+C     from the generated queue E2 in /EGO/, resetting E3 and NUSTA
+C     when the queue empties. Trims trailing/leading blanks to set:
+C       I1 = 1, I2 = first non-blank col, I3 = col after last non-blank
+C       (or 72 when col 72 is non-blank on card input).
+C
+C     Parameters:
+C       IG - dummy argument (unused).
+C     Side effects: updates /INS/, /NUSTA/, /EGO/ (E3).
+C=======================================================================
       subroutine GETSTR(IG)
       integer E1, E2, E3, E4, NUSTA, RUSIS, INS, I1, I2, I3
       common /EGO/ E1(7200), E2(1400), E3, E4(4800)

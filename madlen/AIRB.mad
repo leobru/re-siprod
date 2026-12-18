@@ -1,0 +1,177 @@
+C=======================================================================
+C     AIRB / ADAUGB / ASUB - Bitwise AND with popcount and indexed
+C                            bit-subset extraction over 48-bit arrays.
+C
+C     Fortran signatures:
+C       SUBROUTINE AIRB(A, B, N, K)
+C         ("A ir B" = A AND B): computes
+C           K = popcount(A(1..N) AND B(1..N)).
+C
+C       SUBROUTINE ADAUGB(A, B, C, N, K)
+C         ("A dauginti bitais"): computes C(i) = A(i) AND B(i) for
+C         i = 1..N, and K = popcount(C(1..N)).
+C
+C       SUBROUTINE ASUB(A, N, IND, C, K)
+C         Masks bit-vector A(1..N) (bits numbered 1..48*N MSB-first)
+C         at sorted 1-based bit positions listed in IND (IND(1) bits
+C         48..33 non-zero flag; IND(2..) packs three 16-bit positions
+C         per word, terminated by 0), storing masked words in C(1..N)
+C         and the count of surviving 1-bits in K.
+C
+C     Not linked by SIPROD (bundled bit-vector utilities in siprod.bin).
+C=======================================================================
+ AIRB:,NAME,
+ KONSTA:,SUBP,
+C
+C     Entry AIRB(A, B, N, K)
+C
+ ,ITS,13                 . push &K; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &K
+ ,STI,14                 . M14 = &K; pop &N
+ ,STI,11                 . M11 = &N; pop &B
+ ,STI,9                  . M9  = &B; pop &A
+ ,ATI,12                 . M12 = &A
+ ,XTA,                   . A = 0 (running popcount)
+ 11,XTS,                 . push 0; A = N
+ ,NTR,3                  .
+ 8,X-A,3                 . A = -N
+ ,STI,11                 . M11 = -N; pop 0 into A
+ 11,UTM,1                . M11 = -(N - 1) (VLM loops N times)
+ ALOOP:12,XTS,           . push count; A = A(i)
+ 9,AAX,                  . A = A(i) & B(i)
+ 12,UTM,1                . advance A pointer
+ 15,ACX,                 . A = popcount(A) + popped count
+ 9,UTM,1                 . advance B pointer
+ 11,VLM,ALOOP            . loop N times
+ 8,AOX,3                 . tag total count as Fortran integer
+ 14,STX,                 . K = count; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C=======================================================================
+C     Entry ADAUGB(A, B, C, N, K)
+C=======================================================================
+ ADAUGB:,ENTRY,
+ ,ITS,13                 . push &K; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &K
+ ,STI,14                 . M14 = &K; pop &N
+ ,ATI,11                 . M11 = &N
+ 11,XTA,                 . A = N
+ ,NTR,3                  .
+ 8,X-A,3                 . A = -N
+ ,STI,11                 . M11 = -N; pop &C
+ ,STI,13                 . M13 = &C; pop &B
+ 11,UTM,1                . M11 = -(N - 1)
+ ,STI,9                  . M9  = &B; pop &A
+ ,ATI,12                 . M12 = &A
+ ,XTA,                   . A = 0 (running popcount)
+ DLOOP:12,XTS,           . push count; A = A(i)
+ 9,AAX,                  . A = A(i) & B(i)
+ 12,UTM,1                . advance A pointer
+ 13,ATX,                 . C(i) = A(i) & B(i)
+ 9,UTM,1                 . advance B pointer
+ 15,ACX,                 . A = popcount(A) + popped count
+ 13,UTM,1                . advance C pointer
+ 11,VLM,DLOOP            . loop N times
+ 8,AOX,3                 . tag count as Fortran integer
+ 14,STX,                 . K = count; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C=======================================================================
+C     Entry ASUB(A, N, IND, C, K)
+C=======================================================================
+ ASUB:,ENTRY,
+ ,ITS,1                  . push &K; A = M1
+ ,ITS,7                  . push M1; A = M7
+ ,ITS,13                 . push M7; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop M7
+ 10,STX,14B              . M10[14B] = M7; pop M1
+ 10,STX,24B              . M10[24B] = M1; pop &K
+ ,STI,2                  . M2  = &K; pop &C
+ ,STI,1                  . M1  = &C; pop &IND
+ ,STI,9                  . M9  = &IND; pop &N
+ ,ATI,11                 . M11 = &N
+ ,NTR,3                  .
+ 11,XTA,                 . A = N
+ 8,X-A,3                 . A = -N
+ ,STI,11                 . M11 = -N; pop &A
+ ,STI,12                 . M12 = &A; pop saved_A into A
+ 7,VTM,-5                . push saved_A and M1..M6 onto stack
+ SAVEL:7,ITS,6           . push prev A; A = M[7+6] (M1..M6)
+ 7,VLM,SAVEL             .
+ 11,UTM,1                . M11 = -(N - 1) (outer word counter)
+ 7,VTM,60B               . M7 = 48 (shift within IND word: 32,16,0)
+ 14,VTM,                 . M14 = 0 (surviving 1-bit count -> K)
+ 9,XTS,                  . push M6; A = IND(1) header word
+ 5,VTM,                  . M5 = 0 (-global_bit_index: -1, -2, ...)
+ 9,UTM,1                 . M9 -> IND(2) (first packed index word)
+ 15,UTM,1                . reserve 2 scratch slots on stack
+ ,ASN,64+32              . inspect IND(1) bits 48..33 (non-empty?)
+ ,U1A,HASIND             . if non-zero, fetch first bit index
+ ,UJ,ZREST               . else empty IND -> zero all C(1..N)
+ HASIND:13,VJM,GETIND    . fetch first 1-based bit pos into M3
+ WLOOP:6,VTM,-47         . M6 = -47..0 (48 bits MSB..LSB in word)
+ 12,XTA,                 . A = A(i)
+ 12,UTM,1                . advance A pointer
+ :,XTS,                  . push A(i) -> [M15-1]; A = 0 (mem[0])
+ 15,ATX,-2               . [M15-2] = 0 (accumulator for C(i))
+ BLOOP:5,UTM,-1          . decrement M5 (-1, -2, ... = -bit_pos)
+ 5,MTJ,4                 . M4 = -bit_pos
+ 3,J+M,4                 . M4 = M3 - bit_pos
+ 4,VZM,MATCH             . if bit_pos == M3, test bit in A(i)
+ BNEXT:6,VLM,BLOOP       . next bit in current word (M6 += 1)
+ ,UJ,WSTORE              . finished all 48 bits of word i
+ MATCH:8,XTA,            . A = 1 (bit mask)
+ 13,VJM,GETIND           . advance M3 to next target bit position
+ 6,ASN,64                . shift 1 left by |M6| (47..0 -> bit 48..1)
+ 15,AAX,-1               . test bit in A(i) at [M15-1]
+ ,UZA,BNEXT              . if bit is 0 in A(i), continue
+ 15,AOX,-2               . set bit in C(i) accumulator [M15-2]
+ 15,ATX,-2               . store updated C(i)
+ 14,UTM,1                . K += 1
+ ,UJ,BNEXT               . continue scanning bits
+ WSTORE:15,XTA,-2        . A = completed C(i)
+ 1,UTM,1                 . advance C pointer
+ 1,ATX,-1                . store C(i)
+ 15,UTM,-1               . drop A(i) slot
+ 11,VLM,WLOOP            . next word of A/C
+ ,UJ,EXIT                . all N words processed
+C     Internal helper GETIND: unpack next 16-bit index from IND -> M3
+ GETIND:7,UTM,-16        . shift step: 48->32->16->0
+ 9,XTS,                  . push A; A = current IND word
+ 7,ASN,64                . shift right by 32, 16, or 0
+ ,STI,3                  . M3 = 15-bit index; pop A
+ 7,V1M,SAMEW             . if shift != 0, stay on same IND word
+ 9,UTM,1                 . else advance IND pointer
+ 7,VTM,60B               . reset shift to 48
+ SAMEW:3,VZM,ENDIND      . if M3 == 0 (terminator), flush & zero rest
+ 13,UJ,                  . return with next index in M3
+ ENDIND:15,XTA,-2        . flush partially-built C(i)
+ ZREST:1,ATX,            . store C(i) (or 0 if empty IND)
+ 15,UTM,-1               . drop stack scratch slot
+ 11,VZM,EXIT             . if no more words in C, exit
+ ,XTA,                   . A = 0
+ ZLOOP:1,UTM,1           . zero remaining C(i+1..N)
+ 1,ATX,                  .
+ 11,VLM,ZLOOP            .
+ EXIT:,ITA,14            . A = K (surviving 1-bit count)
+ 8,AOX,3                 . tag as Fortran integer
+ 2,ATX,                  . store K into [M2]
+ 15,UTM,-1               . drop final scratch slot
+ 15,XTA,                 . pop saved M6 into A
+ 13,VTM,6                . restore M6..M1 from stack
+ RESTL:13,STI,           . M[M13] = A; pop next saved reg
+ 13,UTM,-1               .
+ 13,V1M,RESTL            .
+ 10,WTC,14B              .
+ 7,VTM,                  . restore caller M7
+ 10,WTC,24B              .
+ 1,VTM,                  . restore caller M1
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+ ,END,

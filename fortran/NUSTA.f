@@ -1,3 +1,17 @@
+C=======================================================================
+C     NUSTA - Initialize or recompute active page geometry and modes
+C             (Lithuanian "nustatyti" = to set/configure).
+C
+C     Derives /FORMA/ and /PAGE/ from /LOL/, applying wide mode
+C     (REGIM(1)=10 -> text width 120) and custom *MCP dimensions
+C     (REGIM(10)=10 -> centered NUST(6) x NUST(7)). On first call
+C     (NUST(1).ne.10), initializes /REGIM/ to defaults, calls FIRCAR
+C     to honor first-card directives, blanks /STR/ (128 cols), and
+C     calls BEGPG to start page 1.
+C
+C     Parameters: none (updates /FORMA/, /PAGE/, /REGIM/, /LOL/,
+C                 /NUST/, /STR/, /NDAB/).
+C=======================================================================
       subroutine NUSTA
       integer FORMA, REGIM, PAGE, STR, IS1, IS2, IS3
       integer SC1, SC2, SC3, INS, I1, I2, I3, ARPI

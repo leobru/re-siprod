@@ -1,3 +1,13 @@
+C=======================================================================
+C     PAPAPR - Overlay entry point for *SUB subroutine-passport blocks
+C              (Lithuanian "paprogrames aprasymas").
+C
+C     Initializes /COMCON/ via DATA ('0='..'11=', '$$', LCON=14),
+C     clears the remaining portion of EGO2 to blanks, emits macros 18
+C     and 19 (*1M and *2M margin macros) via RMAKR, and invokes PAPRAP.
+C
+C     Parameters: none (updates /COMCON/, /EGO/).
+C=======================================================================
       subroutine PAPAPR
       integer C1, C1B, C1C, C2, E1, E2, E3, E4, INS, I1, I2, I3, NUST
       integer RUSIS, B, N, I

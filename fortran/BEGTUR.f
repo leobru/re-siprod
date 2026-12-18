@@ -1,3 +1,14 @@
+C=======================================================================
+C     BEGTUR - Initialize the Table of Contents ("TURINYS") buffer.
+C
+C     Copies current page/line geometry from /STR/, /PAGE/, /REGIM/
+C     into /FOR/ and /JAU/, calls BEGPUS for the first TOC page,
+C     centers the heading 'TURINYS' at the top, advances F2 by 2, and
+C     sets J1=10.
+C
+C     Parameters: none (reads /STR/, /PAGE/, /REGIM/; updates /JAU/,
+C                 /FOR/, /EGO/).
+C=======================================================================
       subroutine BEGTUR
       integer J1, J2, E1, E2, F1, F2, F3, F4, F5, F6, F7, F8
       integer STR, IS1, IS2, IS3, PAGE, REGIM, ITUR(2)

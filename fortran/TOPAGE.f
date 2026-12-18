@@ -1,3 +1,15 @@
+C=======================================================================
+C     TOPAGE - Copy the current formatted line /STR/ into sheet image.
+C
+C     Writes columns IS2..IS3 of STR into row ND1 (word offset
+C     (ND1-1)*22+1) of E1 (normal/forced), E2 (table overflow sheet 1),
+C     or E3 (table overflow sheet 2), then clears STR(IS2..IS3) to
+C     blanks and advances ND1 by REGIM(2)-1 extra lines for *nRL
+C     line spacing.
+C
+C     Parameters: none (reads /STR/, /REGIM/, /SEK/, /TXT/; updates
+C                 /EGO/, /STR/, /NDAB/).
+C=======================================================================
       subroutine TOPAGE
       integer REGIM, SEK, T1, T2, E1, E2, E3, E4, NUST
       integer STR, IS1, IS2, IS3, ND1, ND2, ND3, ND4, B

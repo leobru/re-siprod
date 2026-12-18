@@ -1,3 +1,13 @@
+C=======================================================================
+C     SEKDYD - Compute number of pages spanned by the current cell
+C              (Lithuanian "sekcijos dydis" = cell size).
+C
+C     Compares the row-start sheet/half (L3(1), L3(3)) with the cell's
+C     ending sheet/half (SEK(4), SEK(3)), accounting for 2-up halves
+C     when REGIM(1)=1, and stores the page count (>= 1) in D1 of /DYD/.
+C
+C     Parameters: none (reads /SEK/, /LYG/, /REGIM/; updates /DYD/ D1).
+C=======================================================================
       subroutine SEKDYD
       integer SEK, L1, L2, L3, D1, D2, D3, REGIM
       common /SEK/ SEK(4)

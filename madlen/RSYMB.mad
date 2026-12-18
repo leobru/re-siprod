@@ -1,0 +1,103 @@
+C=======================================================================
+C     RSYMB / RNSYMB - Copy 1 or N 8-bit characters between packed
+C                      6-character/word arrays.
+C
+C     Fortran signatures:
+C       SUBROUTINE RSYMB(SRC, IPOS, DST, JPOS)
+C       SUBROUTINE RNSYMB(SRC, IPOS, DST, JPOS, N)
+C
+C     Parameters:
+C       SRC  (in)     - source packed 6-char/word array.
+C       IPOS (in)     - 1-based byte position in SRC (no-op if <= 0).
+C       DST  (in/out) - destination packed 6-char/word array.
+C       JPOS (in)     - 1-based byte position in DST (no-op if <= 0).
+C       N    (in)     - number of consecutive bytes to copy (RNSYMB;
+C                       no-op if N <= 0).
+C
+C     Internal contract: RSYMB leaves (M12, M9) pointing to SRC byte
+C     IPOS+1 and (M14, M11) pointing to DST byte JPOS+1 so RNSYMB can
+C     stream the remaining N-1 bytes directly via SYTOBIN+1/+2.
+C
+C     Linked by SIPROD (used across nearly all formatting modules).
+C=======================================================================
+ RSYMB:,NAME,
+ KONSTA:,SUBP,
+ SYTOBIN:,SUBP,
+ SYTRD:,EQU,SYTOBIN+1    . read next 8-bit byte at (M12, M9)
+ SYTWR:,EQU,SYTOBIN+2    . write 8-bit byte at (M14, M11)
+ SYTDIV:,EQU,SYTOBIN+5   . split 1-based pos -> M7=word, M9=byte 1..6
+C
+C     Entry RSYMB(SRC, IPOS, DST, JPOS)
+C
+ RSY0:,ITS,7             . push &JPOS; A = M7
+ ,ITS,13                 . push M7; A = ret addr (M13)
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop M7
+ 10,STX,14B              . M10[14B] = M7; pop &JPOS
+ ,STI,11                 . M11 = &JPOS; pop &DST
+ ,ATI,14                 . M14 = &DST
+ 11,XTA,                 . A = JPOS
+ 13,VJM,SYTDIV           . M7 = (JPOS-1)/6, M9 = (JPOS-1) mod 6 + 1
+ 7,J+M,14                . M14 = &DST + word offset
+ ,ITA,7                  .
+ 9,UTM,-7                . M9 = byte offset -6..-1 (for SYTWR)
+ 8,AAX,4                 . test M7 sign bit (JPOS <= 0?)
+ ,UZA,JOK                . if JPOS > 0, proceed
+ 15,UTM,-2               . else drop &IPOS, &SRC from stack
+ ,UJ,DONE                . and return no-op
+ JOK:9,MTJ,11            . M11 = dst byte offset (-6..-1)
+ 15,XTA,                 . pop &IPOS
+ ,STI,9                  . M9 = &IPOS; pop &SRC
+ ,ATI,12                 . M12 = &SRC
+ 9,XTA,                  . A = IPOS
+ 13,VJM,SYTDIV           . M7 = (IPOS-1)/6, M9 = (IPOS-1) mod 6 + 1
+ ,ITA,9                  . A = byte 1..6
+ 7,J+M,12                . M12 = &SRC + word offset
+ ,X-A,                   . A = -(byte 1..6) = -1..-6 (for SYTRD)
+ ,ATI,9                  . M9 = src byte offset (-1..-6)
+ ,ITA,7                  .
+ 8,AAX,4                 . test M7 sign bit (IPOS <= 0?)
+ ,U1A,DONE               . if IPOS <= 0, return no-op
+ 13,VJM,SYTRD            . read byte from (M12, M9) -> M10[10B]
+ 13,VJM,SYTWR            . write M10[10B] to (M14, M11)
+ DONE:10,XTA,14B         . A = saved M7
+ ,STI,7                  . restore M7; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C=======================================================================
+C     Entry RNSYMB(SRC, IPOS, DST, JPOS, N)
+C=======================================================================
+ RNSYMB:,ENTRY,
+ ,ITS,13                 . push &N; A = ret addr (M13)
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ ,STI,13                 . restore M13 = ret addr; pop &N
+ ,NTR,3                  .
+ ,ATI,9                  . M9 = &N
+ 9,XTA,                  . A = N
+ 8,X-A,3                 . A = -N
+ ,UZA,NOOP               . if -N >= 0 (N <= 0), drop 4 args & return
+ ,ITS,6                  . push -N; A = M6
+ ,ITS,13                 . push M6; A = ret addr
+ 10,STX,12B              . M10[12B] = ret addr; pop M6
+ 10,STX,15B              . M10[15B] = M6; pop -N
+ ,STI,6                  . M6 = -N; pop &JPOS into A
+ 6,UTM,1                 . M6 = -(N - 1) (remaining bytes after 1st)
+ 13,VJM,RSY0             . copy 1st byte via RSYMB; set M12/9, M14/11
+ 15,UTM,1                . re-keep saved_A slot popped by RSYMB
+ NLOOP:6,VZM,NDONE       . if remaining count == 0, finish
+ 13,VJM,SYTRD            . read next byte -> M10[10B]
+ 6,UTM,1                 . increment remaining count toward 0
+ 13,VJM,SYTWR            . write M10[10B] -> DST
+ ,UJ,NLOOP               .
+ :13,UJ,                 . unreachable word-aligned return (original)
+ NOOP:15,UTM,-4          . N <= 0: discard &JPOS, &DST, &IPOS, &SRC
+ 15,XTA,                 . pop caller saved_A
+ 13,UJ,                  . return
+ NDONE:10,XTS,15B        . push A; load saved M6
+ 10,XTS,12B              . push M6; load ret addr
+ ,STI,13                 . M13 = ret addr; pop saved M6
+ ,STI,6                  . restore M6; pop saved_A
+ 15,XTA,                 . restore caller saved_A
+ 13,UJ,                  . return
+ ,END,

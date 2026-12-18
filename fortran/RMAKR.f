@@ -1,3 +1,16 @@
+C=======================================================================
+C     RMAKR - Append canned 14-word *SUB passport template N to EGO2.
+C
+C     Copies the N-th 14-word template record from ITAB (containing
+C     Russian passport section headings 0..10, parameter-table header/
+C     row/layout templates 15..17, and *1M/*2M margin macros 18..19)
+C     into E2 at E3*LCON+1 and increments E3. For N >= 17, patches the
+C     active PAGE(2) width (and trailing '$' for N=18,19) into the card.
+C
+C     Parameters:
+C       N (in) - template record index (1..19).
+C     Side effects: reads /COMCON/, /PAGE/; updates /EGO/.
+C=======================================================================
       subroutine RMAKR(N)
       integer C, LCON, E1, E2, E3, E4, PAGE, B
       integer ITAB(300), IT1(266)

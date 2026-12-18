@@ -1,3 +1,20 @@
+C=======================================================================
+C     ENDPG - Finish the current page and print the sheet when complete.
+C
+C     Flushes any pending line in /STR/ via TOPAGE, renders running
+C     headers/footers via VIAPUZ, and decides whether the physical
+C     sheet is ready to print (always in wide/Format A or forced T2=10;
+C     on even pages or odd-page *nN transitions in 2-up mode).
+C     During tables (NUST(2)=1), tracks overflow sheets E2/E3 in SEK(4)
+C     (KLAIDA(65) if >= 3). Prints E1 to line printer RPT times (128
+C     chars/line), decrements Format A / *MCP page counters (reverting
+C     geometry via NUSTA when expired), and applies deferred *nN page
+C     numbers from NUST(10).
+C
+C     Parameters: none (updates /EGO/, /NDAB/, /PAGE/, /STAND/, /SEK/,
+C                 /DYD/, /PLN/, /NUST/, /REGIM/).
+C     Errors: KLAIDA(65) on excessive table row page overflow.
+C=======================================================================
       subroutine ENDPG
       integer E1, E2, E3, E4, P1, P2, P3, P4, REGIM
       integer ND1, ND2, ND3, ND4, L1, L2, L3, D1, D2, D3

@@ -1,0 +1,38 @@
+C=======================================================================
+C     *W24* - Left-aligned 24-bit bitmask table (24 words).
+C
+C     Common block / data module used by WCPABH to mask the top k bits
+C     (k = 1..24) of a 24-bit half-word when comparing trailing partial
+C     bits of multi-word bit/character strings.
+C
+C     Entry k (0-based index k-1, k = 1..24) holds:
+C       ((2**k - 1) << (24 - k)) in bits 24..1 (bits 48..25 are 0).
+C
+C     Not linked by SIPROD itself (bundled with WCPABH in siprod.bin).
+C=======================================================================
+ *W24*:,NAME,
+ ,LOG,4000 0000          . k= 1: top  1 bit  of low 24-bit half
+ ,LOG,6000 0000          . k= 2: top  2 bits
+ ,LOG,7000 0000          . k= 3: top  3 bits
+ ,LOG,7400 0000          . k= 4: top  4 bits
+ ,LOG,7600 0000          . k= 5: top  5 bits
+ ,LOG,7700 0000          . k= 6: top  6 bits
+ ,LOG,7740 0000          . k= 7: top  7 bits
+ ,LOG,7760 0000          . k= 8: top  8 bits
+ ,LOG,7770 0000          . k= 9: top  9 bits
+ ,LOG,7774 0000          . k=10: top 10 bits
+ ,LOG,7776 0000          . k=11: top 11 bits
+ ,LOG,7777 0000          . k=12: top 12 bits
+ ,LOG,7777 4000          . k=13: top 13 bits
+ ,LOG,7777 6000          . k=14: top 14 bits
+ ,LOG,7777 7000          . k=15: top 15 bits
+ ,LOG,7777 7400          . k=16: top 16 bits
+ ,LOG,7777 7600          . k=17: top 17 bits
+ ,LOG,7777 7700          . k=18: top 18 bits
+ ,LOG,7777 7740          . k=19: top 19 bits
+ ,LOG,7777 7760          . k=20: top 20 bits
+ ,LOG,7777 7770          . k=21: top 21 bits
+ ,LOG,7777 7774          . k=22: top 22 bits
+ ,LOG,7777 7776          . k=23: top 23 bits
+ ,LOG,7777 7777          . k=24: all 24 bits of low 24-bit half
+ ,END,

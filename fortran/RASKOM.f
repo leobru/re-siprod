@@ -1,3 +1,14 @@
+C=======================================================================
+C     RASKOM - Emit the 3-column INPUT/PROCESS/OUTPUT table header
+C              for *IPO diagrams.
+C
+C     Divides PAGE(2) into three equal columns of width N1=PAGE(2)/4
+C     separated by gutters N2, emits '*ST c1 c2 c3 c4 c5 c6', and
+C     writes letter-spaced (*RC) centered column titles 'INPUT',
+C     'PROCESS', 'OUTPUT' in cells 1), 2), 3), followed by '*0RC*2/'.
+C
+C     Parameters: none (reads /PAGE/; updates /WHO/, /KORT/, /EGO/).
+C=======================================================================
       subroutine RASKOM
       integer PAGE, W1, W2, P1, P2, P3, P4, ITAB(3)
       common /PAGE/ PAGE(6)

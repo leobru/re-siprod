@@ -1,3 +1,21 @@
+C=======================================================================
+C     RASTXT - Format one table-cell text slice via SPAUD and finalize
+C              multi-sheet tables on '$' (Lithuanian "rasyti teksta").
+C
+C     Computes cell column margins IS2..IS3 from /NRD/ (narrowed by 2
+C     on each side for ruled *SL tables), saves pre-table state on the
+C     first cell (PAP=10), and calls SPAUD on INS(T2..T3+1) with
+C     NUST(2)=1. Flushes any trailing line in the cell, updates row
+C     height/span via SEKGIR, SEKDYD, NEWMAX, LYGPAR, and either
+C     starts a new row (SEKLYG) or rewinds ND1/ND2 for the next column
+C     in the same row. When T4=1 ('$'), flushes overflow sheets E2/E3
+C     through E1/BEGPG/ENDPG, restores document state, and sets T4=10.
+C
+C     Parameters: none (updates /STR/, /NDAB/, /NDABL/, /NUST/, /TAB/,
+C                 /TXT/, /LYG/, /DYD/, /SEK/, /SUT/, /PAP/, /PLN/,
+C                 /EGO/, /PUFOR/).
+C     Errors: KLAIDA(68) if ruled cell width < 1.
+C=======================================================================
       subroutine RASTXT
       integer NRD1, NRD2, PUFOR, R1, R2, SEK, PUS, PAP
       integer SUT1, SUT2, SL1, SL2, SC1, SC2, SC3, D1, D2, D3

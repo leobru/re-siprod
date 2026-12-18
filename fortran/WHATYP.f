@@ -1,3 +1,19 @@
+C=======================================================================
+C     WHATYP - Extract and classify the next token in a *NOT card.
+C
+C     Reads the next space-delimited word from /INS/ into T2(1..10)
+C     (length T5) and classifies it into T1:
+C       0 = ordinary text
+C       1 = block opener: DO (T3=1), WHILE (T4=1), IF, CASE (SAL=20),
+C           PERFORM, BEGIN
+C       2 = clause keyword: THEN, ELSE
+C       3 = block closer: END
+C       4 = '$' terminator
+C       5 = numeric CASE label '<digits>.' (recognized when SAL=20).
+C     Resets SAL=0 on T1=1 or T1=3.
+C
+C     Parameters: none (reads /INS/; updates /SCANER/, /TYPE/, /SAL/).
+C=======================================================================
       subroutine WHATYP
       integer INS, I1, I2, I3, SC1, SC2, SC3
       integer T1, T2, T3, T4, T5, SAL, B, DOT

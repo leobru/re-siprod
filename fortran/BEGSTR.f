@@ -1,3 +1,17 @@
+C=======================================================================
+C     BEGSTR - Initialize the next output line in /STR/.
+C
+C     Outside tables (NUST(2).ne.1), decrements the *nMCS line counter
+C     NUST(3), restores default margins when expired, validates
+C     FORMA(11) >= FORMA(3), and computes IS2..IS3 (offset +64 on even
+C     2-up pages). Advances ND1, prepends any carry-over partial word
+C     in /DAR/ (from TAMTXT), sets IS1 and R2 past the carry-over, and
+C     clears ID1.
+C
+C     Parameters: none (updates /STR/, /NDAB/, /DAR/, /RAI/, /NUST/,
+C                 /FORMA/, /REGIM/).
+C     Errors: KLAIDA(30) if FORMA(11) < FORMA(3).
+C=======================================================================
       subroutine BEGSTR
       integer REGIM, FORMA, NUST, STR, IS1, IS2, IS3
       integer DAR, ID1, R1, R2, ND1, ND2, ND3, ND4

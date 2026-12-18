@@ -1,0 +1,149 @@
+C=======================================================================
+C     SYTOBIN - Shared low-level character, digit, and BCD helpers.
+C
+C     Jump table of 6 internal subroutines (invoked via 13,VJM with
+C     M8 = KONSTA constants and M10 = KONSTA scratchpad):
+C       SYTOBIN+0 (ACCDEC): M10[7] = M10[7]*10 + (M10[10B] & 017)
+C       SYTOBIN+1 (RDBYTE): read next 8-bit char at (M12, M9) -> 10B
+C       SYTOBIN+2 (WRBYTE): write 8-bit char M10[10B] at (M14, M11)
+C       SYTOBIN+3 (BINBCD): convert Fortran integer A -> packed BCD
+C       SYTOBIN+4 (ISDIG):  test if ASCII A is '0'..'9' (M7=0 yes,1 no)
+C       SYTOBIN+5 (DIV6):   split 1-based byte pos A -> M7=(pos-1)/6,
+C                           M9=(pos-1) mod 6 + 1 (or M7=-1 if pos<=0)
+C
+C     Linked by SIPROD (called by RSYMB, RASPI, RINT).
+C=======================================================================
+ SYTOBIN:,NAME,
+ ,UJ,ACCDEC              . +0: decimal accumulate
+ :,UJ,RDBYTE             . +1: read next 8-bit byte
+ :,UJ,WRBYTE             . +2: write next 8-bit byte
+ :,UJ,BINBCD             . +3: binary integer -> packed BCD
+ :,UJ,ISDIG              . +4: test ASCII decimal digit
+ :,UJ,DIV6               . +5: 1-based byte index -> (word, byte)
+C
+C     +0: ACCDEC - M10[7] = M10[7] * 10 + (M10[10B] & 017)
+C
+ ACCDEC:10,XTA,10B       . A = ASCII digit byte in M10[10B]
+ 8,AAX,5                 . A &= 017 (digit value 0..9)
+ 10,XTS,7                . push digit; A = running acc M10[7]
+ ,ASN,64-2               . A = acc * 4
+ 10,ARX,7                . A = acc * 5
+ ,ASN,64-1               . A = acc * 10
+ 15,ARX,                 . pop digit; A = acc * 10 + digit
+ 10,ATX,7                . store updated accumulator
+ 13,UJ,                  . return
+C
+C     +4: ISDIG - Test if 8-bit char in A is in '0'..'9' (48..57)
+C         Returns M7 = 0 if digit, M7 = 1 if not digit.
+C
+ ISDIG:,ATI,7            . M7 = char code
+ 7,UTM,-48               . M7 = char - '0'
+ ,ITA,7                  .
+ 8,AAX,4                 . test 15-bit sign bit (char < '0'?)
+ ,U1A,NODIG              . if < 0: not a digit
+ 7,UTM,-10               . M7 = char - ('9' + 1)
+ ,ITA,7                  .
+ 8,AAX,4                 . test 15-bit sign bit (char <= '9'?)
+ ,UZA,NODIG              . if >= 0: not a digit
+ 7,VTM,                  . M7 = 0 (is digit)
+ 13,UJ,                  . return
+ NODIG:7,VTM,1           . M7 = 1 (not digit)
+ 13,UJ,                  . return
+C
+C     +1: RDBYTE - Read next 8-bit byte from packed 6-byte word array
+C         In/out: M12 = word addr, M9 = -1..-6 (byte 1..6);
+C                 M9 = -7 wraps to next word (M12 += 1, M9 = -1).
+C         Out:    byte in M10[10B] and A; M9 decremented by 1.
+C
+ RDBYTE:9,UTM,7          . check if M9 == -7 (end of current word)
+ 9,VZM,RDNEXT            . if so, advance word pointer M12
+ RDCONT:12,XTA,          . A = source word [M12]
+ 9,UTM,-7                . restore M9 (-1..-6)
+ 8,UTC,72B               . shift table base M8+72B (-48..-8)
+ 9,ASX,6                 . shift left by 8..48 -> byte into Y[8:1]
+ ,YTA,                   . A = Y (target byte in low 8 bits)
+ 8,AAX,1                 . A &= 0377 (isolate 8-bit byte)
+ 9,UTM,-1                . advance M9 (-1 -> -2 -> ... -> -7)
+ 10,ATX,10B              . save byte in M10[10B]
+ 13,UJ,                  . return
+ RDNEXT:9,VTM,6          . M9 = 6 (becomes -1 after UTM -7)
+ 12,UTM,1                . advance to next source word
+ ,UJ,RDCONT              .
+C
+C     +5: DIV6 - Convert 1-based byte index A to (word, byte)
+C         Out: M7 = (pos - 1) / 6, M9 = ((pos - 1) mod 6) + 1 (1..6)
+C              or M7 = -1 (077777) if pos <= 0.
+C
+ DIV6:,NTR,3             . unnormalized integer align
+ 8,A+X,3                 . align A to INT 0 exponent (104)
+ 15,ATX,                 . push pos onto stack
+ ,ATI,9                  . M9 = pos
+ ,U1A,DIVERR             . if pos < 0: error
+ 9,VZM,DIVERR            . if pos == 0: error
+ ,NTR,6                  . enable normalization for FP divide
+ ,UTC,FLT1               .
+ ,A-X,                   . A = float(pos - 1)
+ 8,A/X,114B              . A = (pos - 1) / 6.0
+ ,NTR,3                  .
+ 8,A+X,3                 . truncate to integer q = (pos - 1) / 6
+ ,ATI,7                  . M7 = word offset q
+ ,NTR,6                  .
+ 8,A*X,114B              . A = 6.0 * q
+ ,NTR,3                  .
+ 15,X-A,-1               . A = pos - 6 * q (1..6)
+ ,STI,9                  . M9 = byte in word (1..6); pop pos
+ 13,UJ,                  . return
+ DIVERR:7,VTM,-1         . M7 = -1 (invalid position <= 0)
+ 13,UJ,                  . return
+C
+C     +2: WRBYTE - Write 8-bit byte M10[10B] into packed 6-byte array
+C         In/out: M14 = word addr, M11 = -6..-1 (byte 1..6);
+C                 M11 = 0 wraps to next word (M14 += 1, M11 = -6).
+C         Advances M11 by +1 on each call.
+C
+ WRBYTE:11,VZM,WRNEXT    . if M11 == 0, advance to next word
+ 8,XTA,1                 . A = 0377 (byte mask)
+ 8,UTC,72B               . shift table M8+72B+7+M11 (-40..0)
+ 11,ASX,7                . shift mask left to target byte slot
+ 8,AEX,2                 . invert mask: ~(0377 << shift)
+ 14,AAX,                 . clear target byte in [M14]
+ 10,XTS,10B              . push masked word; load byte M10[10B]
+ 8,UTC,72B               .
+ 11,ASX,7                . shift byte left into target slot
+ 11,UTM,1                . advance M11 (-6 -> ... -> -1 -> 0)
+ 15,AOX,                 . pop masked word and OR in new byte
+ 14,ATX,                 . store updated word into [M14]
+ 13,UJ,                  . return
+ WRNEXT:11,VTM,-6        . reset to byte 1 of next word
+ 14,UTM,1                . advance destination word pointer
+ ,UJ,WRBYTE              .
+C
+C     +3: BINBCD - Convert Fortran integer in A to packed 4-bit BCD
+C         Uses FP double-dabble: at step k (exp 72+4k), adds
+C         6 * floor(q / 10) to turn each decimal digit into a 4-bit
+C         BCD nibble. Returns packed BCD in A and M10[10B].
+C
+ BINBCD:8,UTC,101B       . M9 -> KONSTA[101B] (exp = 72, 76, ...)
+ 9,VTM,                  .
+ ,NTR,2                  . normalize A (suppress rounding)
+ ,A+X,                   . A = float(N)
+ ,E-N,96                 . scale exponent down by 32 (unit -> exp 72)
+ BCDLP:15,ATX,           . push current partially-BCD value
+ 8,A/X,115B              . A = current / 10.0
+ ,NTR,3                  . unnormalized add truncates to exp(M9)
+ 9,A+X,                  . A = floor(current / 10) at nibble k
+ ,NTR,2                  .
+ 8,A*X,114B              . A = 6 * floor(current / 10)
+ ,NTR,7                  . logical test for zero quotient
+ ,UZA,BCDDN              . if quotient == 0, conversion finished
+ 15,A+X,                 . pop value; A += 6 * floor(q / 10)
+ 9,VLM,BCDLP             . advance M9 to next +4-bit nibble exp
+ BCDDN:15,XTA,           . pop final BCD value
+ ,E+N,96                 . restore exponent (+32)
+ ,NTR,3                  .
+ 8,A+X,3                 . align mantissa to INT 0 (bits 40..1)
+ 8,AAX,10B               . mask off exponent (keep 41-bit BCD)
+ 10,ATX,10B              . save in M10[10B]
+ 13,UJ,                  . return BCD in A
+ FLT1:,OCT,405           . float 1.0 (exp = 65, mant = 0.5)
+ ,END,

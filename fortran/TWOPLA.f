@@ -1,3 +1,15 @@
+C=======================================================================
+C     TWOPLA - Generate *RED cards for the k child node boxes in *HCH.
+C
+C     Computes uniform child box width O2 = (PAGE(2)*2/3) / IN2, builds
+C     a '*SL' ruled table whose odd columns are the IN2 boxes centered
+C     at the x-positions stored in /VER/ (and even columns are blank
+C     spacers with '*NU*ND'), reads IN2 label cards via GETSTR, and
+C     writes each child's label and number via WRINUM(J).
+C
+C     Parameters: none (reads /VER/, /PAGE/, /NUM/, /KOMA/; updates
+C                 /ONE/, /INS/, /KORT/, /EGO/).
+C=======================================================================
       subroutine TWOPLA
       integer VER, IV1, PAGE, O1, O2, O3, KORT, IK1
       integer NUM, IN1, IN2, K1, K2, K3, INS, I1, I2, I3, P1, P2

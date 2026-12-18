@@ -1,3 +1,16 @@
+C=======================================================================
+C     TAMPYK - Decide whether to justify a full line and invoke wrap
+C              (Lithuanian "tampyti" = to stretch).
+C
+C     Peeks at the next character at DDR in INS (setting IB=6H      if
+C     it is a space). If the last column IS3 of STR is non-blank and
+C     the next input char is a space, the line already ends cleanly at
+C     a word boundary and needs no stretching. Otherwise calls TARPOZ
+C     to locate inter-word gaps and TAMTXT to split/justify the line.
+C
+C     Parameters: none (reads /DDR/, /INS/, /STR/; updates /BEN/, /STR/,
+C                 /DAR/).
+C=======================================================================
       subroutine TAMPYK
       integer REGIM, SC1, SC2, SC3, STR, IS1, IS2, IS3, INS, I1, I2
       integer BEN, IB, DDR, B

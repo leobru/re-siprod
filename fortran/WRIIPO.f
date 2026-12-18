@@ -1,3 +1,15 @@
+C=======================================================================
+C     WRIIPO - Overlay driver for *IPO (HIPO diagram) blocks.
+C
+C     Emits '*P' if GOT.ne.1, writes the 'I P O <n>' header via IPONUM
+C     and the 3-column INPUT / PROCESS / OUTPUT '*ST' table setup via
+C     RASKOM, then copies input cards into /KORT/ (inserting '*2/'
+C     before each 'k)' cell tag, k <= 3) until '$' ends the block.
+C
+C     Parameters: none (reads /GOT/; updates /INS/, /SCANER/, /KORT/,
+C                 /EGO/).
+C     Errors: KLAIDA(200) if a cell tag 'k)' has k > 3.
+C=======================================================================
       subroutine WRIIPO
       integer INS, I1, I2, I3, SC1, SC2, SC3, GOT, P
       dimension IG(14)

@@ -1,3 +1,16 @@
+C=======================================================================
+C     SYTINT - Parse an unsigned decimal integer from a character array.
+C
+C     Skips non-digit characters starting at byte position N in A,
+C     finds the contiguous run of digits ('0'..'9', octal 60B..71B),
+C     converts it via assembly routine RINT, and advances N past the
+C     last digit.
+C
+C     Parameters:
+C       A (in)     - packed 6-char word array containing text.
+C       N (in/out) - 1-based start byte; updated to byte after digits.
+C       K (out)    - parsed integer value.
+C=======================================================================
       subroutine SYTINT(A, N, K)
       integer A
       data N0, N9, NZ /60B, 71B, 0B/

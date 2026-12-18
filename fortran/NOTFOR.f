@@ -1,3 +1,19 @@
+C=======================================================================
+C     NOTFOR - Overlay driver for *NOT structured-pseudocode blocks.
+C
+C     Emits the HIPO header and title via APNOTF, initializes indent
+C     state /NOTF/, then reads cards via GETSTR and classifies tokens
+C     with WHATYP:
+C       - '$' (T1=4): closes a DO/WHILE block when SAL=10, otherwise
+C         ends the *NOT block.
+C       - Keywords (T1=1..3): delegated to TARNYB for indentation and
+C         margin updates.
+C       - CASE labels 'n.' (T1=5) and plain text (T1=0): emitted with
+C         appropriate *0MCS margins via CSTRIN and WRIKOR.
+C
+C     Parameters: none (updates /INS/, /SCANER/, /NOTF/, /TYPE/,
+C                 /KORT/, /SAL/, /EGO/).
+C=======================================================================
       subroutine NOTFOR
       integer INS, I1, I2, I3, PAGE, NF1, NF2, NF3
       integer SC1, SC2, SC3, T1, T2, T3, T4, T5, KORT, IK1, SAL, P

@@ -1,3 +1,13 @@
+C=======================================================================
+C     IPONUM - Emit the right-aligned 'I P O <num>' header for *IPO.
+C
+C     If parameters remain on the '*IPO' card (SC1 < I3), calls READNB
+C     with NBR=1 to read the diagram number into /NUM/ and writes
+C     'I P O <NUM>' positioned at PAGE(2)-IN1-8 via GOTOPO/WRIKOR.
+C
+C     Parameters: none (reads /INS/, /PAGE/; updates /NUM/, /NBR/,
+C                 /SCANER/, /KORT/, /EGO/).
+C=======================================================================
       subroutine IPONUM
       integer NUM, IN1, IN2, SC1, SC2, SC3, INS, I1, I2, I3, PAGE, NBR
       integer P

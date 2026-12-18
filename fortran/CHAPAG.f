@@ -1,3 +1,16 @@
+C=======================================================================
+C     CHAPAG - Parse *nMCP w h custom page-size parameters on card 1.
+C
+C     Called from FIRCAR after '*[n]MCP'. Enables custom page sizing
+C     (REGIM(10)=10), sets duration counter NUST(8), parses two decimal
+C     integers w (NUST(6)) and h (NUST(7)) from /INS/, and validates
+C     them against sheet bounds (64 or 128 cols x 66 lines).
+C
+C     Parameters:
+C       N (in) - number of pages for *nMCP (0 = until cancelled).
+C     Side effects: updates /REGIM/, /NUST/, /SCANER/.
+C     Errors: KLAIDA(20) if integer missing; KLAIDA(40) if out of range.
+C=======================================================================
       subroutine CHAPAG(N)
       integer NUST, REGIM, SC1, SC2, SC3, INS, I1, I2, I3, PAGE
       common /NUST/ NUST(10)

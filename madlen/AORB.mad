@@ -1,0 +1,74 @@
+C=======================================================================
+C     AORB / AILIB - Bitwise OR with popcount over 48-bit word arrays.
+C
+C     Fortran signatures:
+C       SUBROUTINE AORB(A, B, N, K)
+C         Computes K = popcount(A(1..N) OR B(1..N)).
+C
+C       SUBROUTINE AILIB(A, B, C, N, K)
+C         ("A ili B" = A OR B): computes C(i) = A(i) OR B(i) for
+C         i = 1..N, and K = popcount(C(1..N)).
+C
+C     Not linked by SIPROD (bundled bit-vector utilities in siprod.bin).
+C=======================================================================
+ AORB:,NAME,
+ KONSTA:,SUBP,
+C
+C     Entry AORB(A, B, N, K)
+C
+ ,ITS,13                 . push &K; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &K
+ ,STI,14                 . M14 = &K; pop &N
+ ,STI,11                 . M11 = &N; pop &B
+ ,STI,9                  . M9  = &B; pop &A
+ ,ATI,12                 . M12 = &A
+ ,XTA,                   . A = 0 (running popcount)
+ 11,XTS,                 . push 0; A = N
+ ,NTR,3                  .
+ 8,X-A,3                 . A = -N
+ ,STI,11                 . M11 = -N; pop 0 into A
+ 11,UTM,1                . M11 = -(N - 1) (VLM loops N times)
+ OLOOP:12,XTS,           . push count; A = A(i)
+ 9,AOX,                  . A = A(i) | B(i)
+ 12,UTM,1                . advance A pointer
+ 15,ACX,                 . A = popcount(A) + popped count
+ 9,UTM,1                 . advance B pointer
+ 11,VLM,OLOOP            . loop N times
+ 8,AOX,3                 . tag total count as Fortran integer
+ 14,STX,                 . K = count; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C=======================================================================
+C     Entry AILIB(A, B, C, N, K)
+C=======================================================================
+ AILIB:,ENTRY,
+ ,ITS,13                 . push &K; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &K
+ ,STI,14                 . M14 = &K; pop &N
+ ,ATI,11                 . M11 = &N
+ 11,XTA,                 . A = N
+ ,NTR,3                  .
+ 8,X-A,3                 . A = -N
+ ,STI,11                 . M11 = -N; pop &C
+ ,STI,13                 . M13 = &C; pop &B
+ 11,UTM,1                . M11 = -(N - 1)
+ ,STI,9                  . M9  = &B; pop &A
+ ,ATI,12                 . M12 = &A
+ ,XTA,                   . A = 0 (running popcount)
+ ILOOP:12,XTS,           . push count; A = A(i)
+ 9,AOX,                  . A = A(i) | B(i)
+ 12,UTM,1                . advance A pointer
+ 13,ATX,                 . C(i) = A(i) | B(i)
+ 9,UTM,1                 . advance B pointer
+ 15,ACX,                 . A = popcount(A) + popped count
+ 13,UTM,1                . advance C pointer
+ 11,VLM,ILOOP            . loop N times
+ 8,AOX,3                 . tag total count as Fortran integer
+ 14,STX,                 . K = count; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+ ,END,

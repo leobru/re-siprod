@@ -1,3 +1,11 @@
+C=======================================================================
+C     WRIHOR - Emit the horizontal connector bar ('---') in *HCH.
+C
+C     Writes '*<N2>G*<N1>C-*/' where N2 = PAGE(2)/6+1 and
+C     N1 = PAGE(2) - PAGE(2)/3, spanning two-thirds of the page width.
+C
+C     Parameters: none (reads /PAGE/, /KOMA/; updates /WHO/, /KORT/).
+C=======================================================================
       subroutine WRIHOR
       integer PAGE, NUM, IN1, IN2, K1, K2, K3, W1, W2, P
       common /PAGE/ PAGE(6)

@@ -1,0 +1,43 @@
+C=======================================================================
+C     RWBIT - Copy one 1-based bit from SRC into DST.
+C
+C     Fortran signature:
+C       SUBROUTINE RWBIT(SRC, ISRC, DST, IDST)
+C
+C     Parameters:
+C       SRC  (in)     - source 48-bit word.
+C       ISRC (in)     - 1-based source bit position (1=LSB .. 48=MSB).
+C       DST  (in/out) - destination 48-bit word (bit IDST overwritten).
+C       IDST (in)     - 1-based destination bit position (1 .. 48).
+C
+C     Linked by SIPROD (called from RWINF).
+C=======================================================================
+ RWBIT:,NAME,
+ ,STI,11                 . M11 = &IDST; pop &DST
+ 8,VTM,CONST             . M8 -> constant pool [INT 1, LOG 1, ~0]
+ ,STI,12                 . M12 = &DST; pop &ISRC
+ ,STI,10                 . M10 = &ISRC; pop &SRC
+ ,ATI,9                  . M9  = &SRC
+ 9,XTA,                  . A = SRC
+ 10,XTS,                 . push SRC; A = ISRC
+ ,STI,10                 . M10 = ISRC; pop SRC into A
+ ,NTR,3                  . suppress round/norm for integer arithmetic
+ 10,ASN,64-1             . shift SRC right by (ISRC - 1)
+ 8,AAX,1                 . A &= 1 (extracted source bit in bit 1)
+ 11,XTS,                 . push extracted bit; A = IDST
+ 8,X-A,                  . A = 1 - IDST (<= 0)
+ ,STI,11                 . M11 = -(IDST - 1); pop extracted bit
+ 11,ASN,64               . shift extracted bit left by (IDST - 1)
+ 8,XTS,1                 . push shifted bit; A = 1
+ 11,ASN,64               . shift 1 left by (IDST - 1) -> bitmask
+ 8,AEX,2                 . bitwise NOT -> ~(1 << (IDST - 1))
+ 12,XTS,                 . push inverted mask; A = DST
+ 15,AAX,                 . pop inverted mask; clear bit IDST in DST
+ 15,AOX,                 . pop shifted bit; OR into DST
+ 12,STX,                 . store updated DST; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 13,UJ,                  . return
+ CONST:,INT,1            . M8+0: integer 1
+ ,LOG,1                  . M8+1: bit-1 mask
+ ,LOG,7777 7777 7777 7777 . M8+2: all-ones 48-bit mask (~0)
+ ,END,

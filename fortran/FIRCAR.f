@@ -1,3 +1,17 @@
+C=======================================================================
+C     FIRCAR - Pre-parse header commands on the first *RED card.
+C
+C     Reads the first card via GETSTR and scans leading '*' directives
+C     that must take effect before BEGPG initializes the first page:
+C       *nST... (Format A / header / footer via STAATP),
+C       *nN / *NN (initial page number / suppress numbering),
+C       *nMCP w h (custom page size via CHAPAG),
+C       *RG (enable page frame), *RU (wide single-page layout).
+C     Stops at the first unrecognized command or text and leaves SC1
+C     pointing to the unconsumed remainder of the card.
+C
+C     Parameters: none (updates /INS/, /SCANER/, /NDAB/, /REGIM/).
+C=======================================================================
       subroutine FIRCAR
       integer INS, I1, I2, I3, ND1, ND2, ND3, SC1, SC2, SC3
       integer REGIM, ARPI, B, ST, ITAB(3)

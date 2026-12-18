@@ -1,3 +1,19 @@
+C=======================================================================
+C     SEGTAB - Main driver for *ST (unruled) and *SL (ruled) tables.
+C
+C     Validates column count (<= 24 bounds) and rightmost column bound
+C     against IS3, clears overflow sheets E2/E3 and border flags /LRE/,
+C     flushes any pending line, and reads table cards until '$'
+C     (T4=10). On each card, parses leading 'k)' cell headers, updates
+C     column-seen bitmask /ATV/, invokes ANATXT to slice cell text,
+C     RASTXT to format each cell via SPAUD, and SEKGIR/SEKLYG to draw
+C     *SL grid borders and advance rows.
+C
+C     Parameters: none (updates /STR/, /INS/, /TXT/, /TAB/, /LYG/,
+C                 /LRE/, /ATV/, /SLY/, /EGO/, /DYD/, /SEK/, /INF/,
+C                 /SCANER/, /NUST/, /NDAB/).
+C     Errors: KLAIDA(63, 64, 66, 67, 68, 69).
+C=======================================================================
       subroutine SEGTAB
       integer STR, IS1, IS2, IS3, INS, I1, I2, I3
       integer T1, T2, T3, T4, TB1, TB2, TB3, TB4, TB5

@@ -1,3 +1,19 @@
+C=======================================================================
+C     STAATP - Dispatch *nSTx ESKD Format-A and header/footer commands.
+C
+C     Matches the character at SC1 in /INS/ against 'APGON':
+C       'A' (*nSTA): activate Format A for n pages via STANDA.
+C       'P' (*nSTPtext): store running header in TEKST(*,1).
+C       'G' (*nSTGtext): store running footer in TEKST(*,2).
+C       'O' (*nSTO): schedule return from Format A on next page end.
+C       'N' (*nSTN): cancel header (n=1) or footer (n=2).
+C     If the character is not in 'APGON', leaves SC1 unchanged so the
+C     caller (SPAUD) can treat '*ST' as an unruled table command.
+C
+C     Parameters:
+C       N (in) - numeric prefix from '*nSTx' (0 = all pages for P/G/A).
+C     Side effects: updates /STAND/, /TEKST/, /SCANER/, /INS/.
+C=======================================================================
       subroutine STAATP(N)
       integer ST1, ST2, ST3, ST4, TEKST, IT1, SC1, SC2, SC3
       integer INS, I1, I2, I3, REGIM, NUST, ARPI, AP, B

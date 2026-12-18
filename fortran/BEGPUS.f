@@ -1,3 +1,15 @@
+C=======================================================================
+C     BEGPUS - Advance to the next page in the TOC sheet buffer E4
+C              (Lithuanian "beg puslapis" = begin page).
+C
+C     Clears the 4800-word TOC buffer E2 (/EGO/ tail) on first call
+C     (J1.ne.10), increments TOC page count F1 (max 4 in 2-up mode,
+C     2 in wide mode), selects sheet 1 or 2, updates line cursor F2,
+C     and alternates left/right column offset F3 by +-64 in 2-up mode.
+C
+C     Parameters: none (reads /JAU/; updates /EGO/, /FOR/).
+C     Errors: KLAIDA(101) if TOC exceeds sheet capacity.
+C=======================================================================
       subroutine BEGPUS
       integer J1, J2, E1, E2, F1, F2, F3, F4, F5, F6, F7, F8, B
       common /JAU/ J1, J2

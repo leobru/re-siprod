@@ -1,3 +1,16 @@
+C=======================================================================
+C     TITLE - Output centered heading text (*T or *MD).
+C
+C     Reads text from INS(I1..I3-1), strips leading spaces, and splits
+C     it across one or more lines wrapped at word boundaries (width
+C     N1-6 for *T, full width N1 for *MD when MEDIUM=10). Centers each
+C     segment in /STR/ and flushes it via ENDSTR+BEGSTR. For *T
+C     (MEDIUM.ne.10), forces a new page if fewer than 6 lines remain
+C     and appends 2 blank lines after the heading.
+C
+C     Parameters: none (reads /INS/, /MEDIUM/, /PAGE/; updates /STR/,
+C                 /NDAB/).
+C=======================================================================
       subroutine TITLE
       integer P1, P2, P3, P4, ND1, ND2, STR, IS1, IS2, IS3
       integer INS, I1, I2, I3, MEDIUM

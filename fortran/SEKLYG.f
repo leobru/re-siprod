@@ -1,3 +1,19 @@
+C=======================================================================
+C     SEKLYG - Advance to the next table row and draw row borders
+C              (Lithuanian "sekantis lygis" = next level/row).
+C
+C     In ruled *SL tables (LNT=1), invokes SEKGIR with SL1=10 to draw
+C     all remaining row borders down to the deepest line L2. Resets
+C     per-row bitmask ATV1 and overflow counter PLN, advances row top
+C     L1=L2, and handles page/half-sheet wrap when L2 reaches the page
+C     bottom P2+P3 (calling BEGPG with APJ=10 when opening a right
+C     2-up half on sheet 0). Increments row counter SL2 and sets
+C     ND1 = L1 + LNT.
+C
+C     Parameters: none (updates /LYG/, /SEK/, /ATV/, /INF/, /PLN/,
+C                 /NUST/, /DYD/, /SLY/, /NDAB/, /APJ/).
+C     Errors: KLAIDA(65) if overflow sheet count exceeds 2.
+C=======================================================================
       subroutine SEKLYG
       integer TAB1, TAB2, AINF1, INF2, INF3, ATV1, ATV2, D1, D2, D3, APJ
       integer L1, L2, L3, SEK, LNT, ST1, ST2, SL1, SL2

@@ -1,3 +1,17 @@
+C=======================================================================
+C     WRIKOR - Append N2 characters from A(N1..) to staged card /KORT/
+C              (Lithuanian "rasyti kortele" = write card).
+C
+C     Copies characters into KORT starting at column IK, automatically
+C     flushing full 84-character cards into EGO2 via ENDKOR if the
+C     slice crosses column 84.
+C
+C     Parameters:
+C       A  (in) - source packed 6-char word array.
+C       N1 (in) - 1-based start byte in A.
+C       N2 (in) - number of bytes to append.
+C     Side effects: updates /KORT/ (and /EGO/ via ENDKOR).
+C=======================================================================
       subroutine WRIKOR(A, N1, N2)
       integer KORT, IK, A, N1, N2, J1, J2, K, L
       common /KORT/ KORT(14), IK

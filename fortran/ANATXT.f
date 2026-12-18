@@ -1,3 +1,16 @@
+C=======================================================================
+C     ANATXT - Scan /INS/ for the next table-cell segment, 'k)', or '$'.
+C
+C     Scans from SC1 to I3 in /INS/ to find the extent T2..T3 of text
+C     for the active table cell, stopping at:
+C       - 'k)' (digits followed by ')'): sets T1=k, updates /ATV/
+C         column-used bitmask via RWINF, and trims trailing blanks.
+C       - '$' (SC2=22): sets T4=1 (end of table) and trims blanks.
+C       - end of card (I3): sets T3=SC1-1 (cell continues on next card).
+C
+C     Parameters: none (reads /INS/; updates /TXT/, /SCANER/, /ATV/,
+C                 /INF/).
+C=======================================================================
       subroutine ANATXT
       integer INS, I1, I2, I3, STR, IS1, IS2, IS3
       integer T1, T2, T3, T4, SC1, SC2, SC3, LRE

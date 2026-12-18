@@ -1,3 +1,20 @@
+C=======================================================================
+C     SEKGIR - Draw or suppress *SL ruled-table cell borders
+C              (Lithuanian "sekcijos gaires" = cell guides/rules).
+C
+C     Operates in two modes controlled by SL1:
+C       - Per-cell mode (SL1.ne.10): marks borders suppressed by
+C         *NU/*ND/*NL/*NR (/LRE/) in bitmasks SUT1 (horiz) / SUT2
+C         (vert) so they are skipped during row finalization.
+C       - Row-final mode (SL1=10): iterates over all columns T1=1..NRD2
+C         and all 4 sides S1=1..4 (top, bottom, left, right), skipping
+C         already-drawn or suppressed sides in SUT1/SUT2, computing
+C         coordinates via KOKSEK/ADRSEK/KOKSON, and drawing segments
+C         across 1..3 sheets (via SEKDYD) using WRREM. Clears SUT1/SUT2.
+C
+C     Parameters: none (updates /SUT/, /INF/, /ADR/, /SEP/, /LYG/,
+C                 /DYD/, /TAB/, /EGO/).
+C=======================================================================
       subroutine SEKGIR
       integer SEK, LRE, T1, T2, REGIM, SUT1, SUT2, L1, L2, L3
       integer SL1, SL2, D1, D2, D3, NRD1, NRD2, INF1, INF2, INF3

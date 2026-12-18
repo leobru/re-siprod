@@ -1,3 +1,16 @@
+C=======================================================================
+C     TAMTXT - Split trailing partial word and justify text in /STR/
+C              (Lithuanian "tampyti teksta" = stretch text).
+C
+C     If B5.ne.1 (line ended mid-word), moves the trailing partial word
+C     after the last gap B4(B3) into carry-over buffer /DAR/ (length
+C     ID1) for BEGSTR to prepend to the next line. Then distributes the
+C     resulting slack spaces evenly across the B3-1 inter-word gaps
+C     (putting extra spaces toward the right end) into ISAV and copies
+C     the justified line back into /STR/.
+C
+C     Parameters: none (reads /BEN/, /RAI/; updates /STR/, /DAR/).
+C=======================================================================
       subroutine TAMTXT
       integer B1, B2, B3, B4, B5, STR, IS1, IS2, IS3
       integer DAR, ID1, R1, R2, B, ISAV(24)

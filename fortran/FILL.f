@@ -1,3 +1,15 @@
+C=======================================================================
+C     FILL - Repeat a single character N1 times into /STR/ (*nCc).
+C
+C     Writes the low byte (byte 6) of word A into STR starting at IS1
+C     for N1 columns, automatically flushing full lines via ENDSTR and
+C     BEGSTR when IS1 exceeds IS3.
+C
+C     Parameters:
+C       N1 (in) - number of copies to emit.
+C       A  (in) - word holding the character in byte 6.
+C     Side effects: updates /STR/, /NDAB/.
+C=======================================================================
       subroutine FILL(N1, A)
       integer STR, IS1, IS2, IS3, ND1, ND2, ND3, A
       common /STR/ STR(24), IS1, IS2, IS3

@@ -1,3 +1,16 @@
+C=======================================================================
+C     SCAN - Classify the next character in /INS/ and advance cursor.
+C
+C     Extracts byte SC1 from INS, increments SC1, and looks up its
+C     5-bit character class in the packed 16-word table ITAB (8 entries
+C     per word, 5 bits each), storing the class in SC2:
+C       1=F 2=T 3=S 4=/ 5=G 6=P 7=* 8=space 9=C 10=H 11=D 12=N 13=O
+C       14=W/( 15=M 16=R 17=E 18=K 19=digit 20=other 21=L 22=$ 23=U
+C       24=A 25=).
+C
+C     Parameters: none (reads /INS/; updates /SCANER/).
+C     Errors: KLAIDA(50) if character code >= 128.
+C=======================================================================
       subroutine SCAN
       integer INS, I1, I2, I3, SC1, SC2, SC3, ITAB(16)
       common /INS/ INS(24), I1, I2, I3

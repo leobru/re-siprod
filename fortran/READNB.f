@@ -1,3 +1,14 @@
+C=======================================================================
+C     READNB - Parse node number string and child count from /INS/.
+C
+C     Skips leading spaces from SC1 and reads the first non-blank token
+C     (up to 11 chars, e.g. '2.1.1') right-aligned into NUM(1..2) with
+C     length IN1. If NBR.ne.1 (*HCH mode), also parses the following
+C     integer child count into IN2 via SYTINT.
+C
+C     Parameters: none (reads /INS/, /NBR/; updates /NUM/, /SCANER/).
+C     Errors: KLAIDA(102) if no token is present before end of card.
+C=======================================================================
       subroutine READNB
       integer INS, I1, I2, I3, NUM, IN1, IN2, SC1, SC2, SC3, NBR, B
       common /INS/ INS(24), I1, I2, I3

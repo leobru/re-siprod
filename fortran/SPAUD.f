@@ -1,3 +1,25 @@
+C=======================================================================
+C     SPAUD - Core *RED text formatter and command dispatcher
+C             (Lithuanian "spausdinti" = to print).
+C
+C     Processes one input card (or macro/table-cell slice in /INS/),
+C     emitting plain text via DOUBLE and dispatching '*' control
+C     sequences *[n]K[...] via computed GO TO on SCAN2 (1..20):
+C       1=*nFc  2=*T   3=*nS/*ST/*SL  4=*n/  5=*nG  6=*nP  7=**/*E
+C       8=*spc  9=*nCc 10=*nH  11=*D  12=*nN/*NN/*NL..  13=*OLR/*ORU
+C       14=*n(  15=*MCS/*MCP/*MF/*MD/*nM  16=*RG/*RC/*RL/*RU/*RF/*RT
+C       17=*E   18=*Kn 19=digit prefix  20=*MF (verbatim listing mode).
+C     When REGIM(7).ne.1, handles verbatim *MF program listing lines
+C     until a '///' card restores formatted mode.
+C
+C     Parameters:
+C       ARG1 - dummy buffer passed through to GETSTR.
+C       ARG2 - unused dummy parameter.
+C     Side effects:
+C       Updates /INS/, /SCANER/, /STR/, /EGO/, /NDAB/, /PAGE/, /FORMA/,
+C       /REGIM/, /NUST/, /STAND/, /MKR/, /RAK/, /FIN/, /NRD/, /LNT/.
+C       Calls KLAIDA with codes 10, 20, 30, 40, 60, 62, 80, 202.
+C=======================================================================
       subroutine SPAUD(ARG1, ARG2)
       integer ARG1, ARG2
       integer FIN, FORMA, REGIM, NDAB1, NDAB2, NDAB3
@@ -107,6 +129,7 @@
       PAR = 1
       go to (40, 50, 60, 80, 90, 100, 109, 120, 130, 140,
      1 150, 160, 170, 180, 190, 200, 210, 220, 230, 240), SCAN2
+C     --- 1 (*nFc): fill rest of line and n-1 more lines with char c ---
    40 call RSYMB(INS, SCAN1, SIM, 6)
       INS1 = SCAN1 + 1
       do 45 I45 = 1, PAR
@@ -115,9 +138,11 @@
       SCAN1 = SCAN1 + 1
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       go to 30
+C     --- 2 (*T): centered title followed by 2 blank lines ---
    50 INS1 = SCAN1
       call TITLE
       go to 38
+C     --- 3 (*nS / *ST / *SL / *STA..): paragraph, stamp, or table ---
    60 call SCAN
       if (SCAN2 .eq. 2) go to 65
       if (SCAN2 .eq. 21) go to 75
@@ -141,6 +166,7 @@
       go to 30
    75 LNT = 1
       go to 70
+C     --- 4 (*n/): line break and n-1 blank lines ---
    80 if (STR1 .eq. STR2) go to 85
    82 I36 = NDAB2
       call ENDSTR
@@ -149,6 +175,7 @@
       if (PAR .gt. 0) go to 82
       if (SCAN1 .eq. INS3) SCAN1 = INS3 + 1
       go to 30
+C     --- 5 (*nG): advance cursor to column n of text area ---
    90 I50 = STR2 + PAR - 1
       if (I50 .le. STR1) go to 95
       RAI2 = I50
@@ -159,12 +186,14 @@
       if (NDAB2 .eq. I36) call BEGSTR
    95 if (SCAN1 .eq. INS3) SCAN1 = INS3 + 1
       go to 30
+C     --- 6 (*nP): force n page breaks ---
   100 call ENDPG
       call BEGPG
       PAR = PAR - 1
       if (PAR .gt. 0) go to 100
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       go to 30
+C     --- 7 (**): literal '*' or re-scan after leading '*' ---
   109 INS1 = SCAN1 - 2
       go to 35
   110 call SCAN
@@ -173,13 +202,16 @@
       if (SCAN2 .eq. 7) call KLAIDA(10)
       if (SCAN2 .eq. 25) call KLAIDA(10)
       go to 25
+C     --- 8 (*space): ignore bare '*' before space ---
   120 SCAN1 = SCAN1 - 1
       go to 30
+C     --- 9 (*nCc): repeat next character n times ---
   130 call RSYMB(INS, SCAN1, SIM, 6)
       SCAN1 = SCAN1 + 1
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       call FILL(PAR, SIM)
       go to 30
+C     --- 10 (*nH): output next n characters verbatim ---
   140 NUST(5) = 10
       I51 = SCAN1
       I52 = SCAN1 + PAR - 1
@@ -188,12 +220,14 @@
       SCAN1 = I52 + 1
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       go to 30
+C     --- 11 (*D): output remainder of card verbatim ---
   150 NUST(5) = 10
       I51 = SCAN1
       I52 = INS3
       call DOUBLE(I51, I52)
       NUST(5) = 0
       return
+C     --- 12 (*nN / *NN / *NL/*NR/*NU/*ND): page num or table rules ---
   160 call SCAN
       if (SCAN2 .eq. 8 .or. SCAN2 .eq. 12) go to 162
       call COMANN
@@ -206,6 +240,7 @@
       REGIM(5) = 1
   166 if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       go to 30
+C     --- 13 (*OLR / *ORU): disable word-wrap or exit wide format ---
   170 call SCAN
       if (SCAN2 .ne. 21) go to 172
       call SCAN
@@ -226,6 +261,7 @@
       call NUSTA
       if (I54 .eq. 10) call BEGPG
       go to 30
+C     --- Unreachable legacy option-lookup block (M1/M2/M3) ---
   176 I55 = D4
       I56 = SCAN1 - 1
       I57 = D4
@@ -239,10 +275,12 @@
       I61 = 202
       go to 390
   179 go to 30
+C     --- 14 (*n(text) / *nWtext)): begin n-times group repeat ---
   180 I43 = SCAN1
       I40 = PAR
       I37 = 10
       go to 30
+C     --- Unreachable legacy tail of option-lookup block ---
       I62 = 1
       go to 176
       if (I62 .eq. 1) go to 177
@@ -251,6 +289,7 @@
       COMT2 = INS3 - SCAN1
       call RNSYMB(INS, SCAN1, COMTIT, 1, COMT2)
   189 return
+C     --- 15 (*MCS / *MCP / *MF / *MD / *nM= / *nM): margin/macro ---
   190 call SCAN
       if (SCAN2 .ne. 9) go to 195
       call SCAN
@@ -346,6 +385,7 @@
       MEDIUM = 0
       SCAN1 = INS3 + 1
       go to 38
+C     --- 16 (*RG / *nRC / *nRL / *RU / *nRFc / *RT): layout modes ---
   200 call SCAN
       if (SCAN2 .ne. 5) go to 201
       REGIM(8) = 0
@@ -387,6 +427,7 @@
       REGIM(12) = 1
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       go to 30
+C     --- 17 (*E): end of *RED block (flush sheet if FIN=10) ---
   210 STAND1 = 0
       if (RUSIS .eq. 1) FIN = 10
       if (FIN .ne. 10) go to 215
@@ -397,6 +438,7 @@
   214 call ENDPG
   215 FIN = 1
       return
+C     --- 18 (*mKnc): repeat m-char slice n/m times + remainder ---
   220 NUST(5) = 10
       DL = PAR
       call SCAN
@@ -416,12 +458,14 @@
       if (SCAN1 .eq. INS3) SCAN1 = SCAN1 + 1
       NUST(5) = 0
       go to 30
+C     --- 19 (digit after '*'): parse numeric prefix PAR and dispatch --
   230 I64 = SCAN1
       I56 = I64 - 1
       call SYTINT(INS, I56, PAR)
       SCAN1 = I56
       call SCAN
       go to 25
+C     --- 20 (*MF / unknown after digit): enter verbatim listing mode --
   240 I111 = 1
       REGIM(7) = 0
       I36 = NDAB2
@@ -429,6 +473,7 @@
       if (NDAB2 .eq. I36) call BEGSTR
       if (PAR .ne. 1) PAR = 0
       return
+C     --- Verbatim listing mode (*MF ... ///): print cards as-is ---
   300 if (NDAB1 - PAGE4 .lt. PAGE5) go to 305
       call ENDPG
       call BEGPG

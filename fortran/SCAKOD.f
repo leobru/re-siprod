@@ -1,3 +1,12 @@
+C=======================================================================
+C     SCAKOD - Translate one character code using table /IMA/.
+C
+C     Looks up character code NEW (0..143) in code-page row REG of
+C     IMA(5,36), where each word packs four 10-bit target codes, and
+C     replaces NEW with the translated value.
+C
+C     Parameters: none (reads /REG/, /IMA/; updates /NEW/).
+C=======================================================================
       subroutine SCAKOD
       integer NEW, REG, IMA
       common /NEW/ NEW

@@ -1,3 +1,13 @@
+C=======================================================================
+C     ENDKOR - Flush staged 14-word card /KORT/ into queue EGO2.
+C
+C     If KORT is non-empty (IK.ne.1), verifies queued count E3 < 100,
+C     copies KORT(1..14) to E2(E3*14+1..E3*14+14), resets KORT to
+C     blanks and IK=1, and increments E3.
+C
+C     Parameters: none (updates /KORT/, /EGO/).
+C     Errors: KLAIDA(101) if generated card queue exceeds 100 cards.
+C=======================================================================
       subroutine ENDKOR
       integer E1, E2, E3, E4, KORT, IK, B
       common /EGO/ E1(7200), E2(1400), E3, E4(4800)

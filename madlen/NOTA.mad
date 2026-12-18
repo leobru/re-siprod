@@ -1,0 +1,36 @@
+C=======================================================================
+C     NOTA - Bitwise complement of an array of 48-bit words.
+C
+C     Fortran signature:
+C       SUBROUTINE NOTA(SRC, DST, N)
+C
+C     Parameters:
+C       SRC (in)  - source array of N 48-bit words.
+C       DST (out) - destination array: DST(i) = ~SRC(i), i = 1..N.
+C       N   (in)  - word count (N >= 1).
+C
+C     Not linked by SIPROD (bundled utility in siprod.bin).
+C=======================================================================
+ NOTA:,NAME,
+ ,ATI,9                  . M9 = &N
+ ,NTR,3                  . suppress round/norm for integer negation
+ 9,XTA,                  . A = N
+ ,UTC,INT0               .
+ ,X-A,                   . A = -N
+ ,STI,9                  . M9 = -N; pop &DST into A
+ ,STI,10                 . M10 = &DST(1); pop &SRC into A
+ ,ATI,11                 . M11 = &SRC(1)
+ 9,UTM,1                 . M9 = -(N - 1) (VLM loops N times)
+ LOOP:11,XTA,            . A = SRC(i)
+ ,UTC,ALL1               .
+ ,AEX,                   . A = ~SRC(i) (XOR with all-1s)
+ 11,UTM,1                . advance SRC pointer
+ 10,ATX,                 . DST(i) = ~SRC(i)
+ 10,UTM,1                . advance DST pointer
+ 9,VLM,LOOP              . loop N times
+ ,STX,                   . discard A to mem[0]; pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 13,UJ,                  . return
+ INT0:,INT,0             . Fortran integer 0
+ ALL1:,LOG,7777 7777 7777 7777 . all-ones 48-bit mask (~0)
+ ,END,

@@ -1,3 +1,14 @@
+C=======================================================================
+C     ONEPLA - Generate *RED cards for the top node box in *HCH.
+C
+C     Calls READNB to parse node number NUM and child count IN2, reads
+C     the top node label card via GETSTR, computes centered box left
+C     column O1 and width O2 (min(N1+4, PAGE(2)/3)), and emits a
+C     single-column '*SL O1 N2' ruled table containing the centered
+C     label and right-aligned node number via WRINUM(0).
+C
+C     Parameters: none (updates /ONE/, /INS/, /NUM/, /KORT/, /EGO/).
+C=======================================================================
       subroutine ONEPLA
       integer PAGE, O1, O2, O3, INS, I1, I2, I3, NUM, IN1, IN2
       integer KORT, IK1, SC1, SC2, SC3, K1, K2, K3, P

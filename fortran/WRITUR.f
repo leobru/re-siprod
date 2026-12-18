@@ -1,3 +1,14 @@
+C=======================================================================
+C     WRITUR - Append the current heading line /STR/ to the TOC buffer.
+C
+C     Initializes TOC via BEGTUR on first call (J1.ne.10), copies
+C     STR(IS2..IS3) into E2 at line F2, fills trailing spaces up to F7
+C     with leader dots '.', writes current page number ND2 via RASPS,
+C     and increments F2.
+C
+C     Parameters: none (reads /STR/, /NDAB/; updates /EGO/, /FOR/,
+C                 /JAU/).
+C=======================================================================
       subroutine WRITUR
       integer J1, J2, E1, E2, F1, F2, F3, F4, F5, F6, F7, F8
       integer STR, IS1, IS2, IS3, ND1, ND2, ND3, DOT, B

@@ -1,3 +1,13 @@
+C=======================================================================
+C     GOTOPO - Emit a '*nG' column-positioning command via WRIKOR.
+C
+C     Formats integer N (1..99) using RASPS+HOWSMB and writes '*<N>G'
+C     into the staged *RED card /KORT/.
+C
+C     Parameters:
+C       N (in) - target text column (1-based).
+C     Side effects: updates /WHO/, /KORT/.
+C=======================================================================
       subroutine GOTOPO(N)
       integer W1, W2, N, M, P
       common /WHO/ W1, W2

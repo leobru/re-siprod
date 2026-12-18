@@ -1,3 +1,14 @@
+C=======================================================================
+C     WRIVER - Compute child x-centers and emit *HCH vertical drops.
+C
+C     Calls VERTIK to evenly space IN2 child-box center columns across
+C     the horizontal bar (splitting around CEN when IN2 is odd so the
+C     middle child aligns with the top stem), storing them in /VER/,
+C     and emits '*2(*<x1>GI*<x2>GI...*/)' for the 2-line drops.
+C
+C     Parameters: none (reads /PAGE/, /NUM/, /KOMA/, /CEN/; updates
+C                 /VER/, /WHO/, /KORT/, /EGO/).
+C=======================================================================
       subroutine WRIVER
       integer VER, IV1, PAGE, W1, W2, NUM, IN1, IN2
       integer K1, K2, K3, CEN, P1, P2

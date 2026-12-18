@@ -1,3 +1,17 @@
+C=======================================================================
+C     DOUBLE - Emit plain text slice INS(N1..N2) into /STR/ with wrap.
+C
+C     Copies characters from INS(N1..N2) into /STR/, inserting
+C     REGIM(3)-1 spaces between characters for *nRC letter spacing
+C     (unless NUST(5)=10 literal mode). Whenever /STR/ fills past IS3,
+C     invokes TAMPYK to wrap/justify when REGIM(12)=1, flushes the line
+C     via ENDSTR/BEGSTR, and skips a single following space in INS.
+C
+C     Parameters:
+C       N1 (in)     - start column in INS (1-based).
+C       N2 (in/out) - end column in INS (clamped to I3 and scaled by K).
+C     Side effects: updates /STR/, /DDR/, /NDAB/, /DAR/ (via TAMPYK).
+C=======================================================================
       subroutine DOUBLE(N1, N2)
       integer ND1, ND2, ND3, SC1, SC2, SC3, REGIM, DDR
       integer T1, T2, T3, NUST, STR, IS1, IS2, IS3, INS, I1, I2, I3

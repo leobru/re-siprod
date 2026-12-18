@@ -1,0 +1,107 @@
+C=======================================================================
+C     WCPABH - Lexicographic unsigned bit/string compare ("WСРАВН").
+C
+C     Fortran signature:
+C       INTEGER FUNCTION WCPABH(A, B)
+C       COMMON /*WДЛИHA*/ NW, N1, N2
+C
+C     Parameters:
+C       A, B (in) - arrays of 48-bit words to compare MSB-first.
+C       COMMON /*WДЛИHA*/:
+C         NW - number of full 48-bit words to compare.
+C         N1 - 0 if trailing bits N2 lie in upper 24-bit half;
+C              non-zero if upper 24 bits are full and N2-24 bits
+C              remain in lower 24-bit half.
+C         N2 - number of trailing bits (1..48; used with *W24* masks).
+C
+C     Returns (in A):
+C       -1 if A < B, 0 if A == B, +1 if A > B (unsigned comparison).
+C
+C     Not linked by SIPROD (bundled utility in siprod.bin).
+C=======================================================================
+ WCPABH:,NAME,
+ *WДЛИHA*:,LC,3          . COMMON /*WДЛИHA*/ NW, N1, N2
+ *W24*:,LC,24            . 24-word left-aligned bitmask table
+ DL1:,EQU,*WДЛИHA*+1     . N1 (upper/lower half selector)
+ DL2:,EQU,*WДЛИHA*+2     . N2 (trailing bit count)
+ ,NTR,3                  . unnormalized integer mode
+ ,STI,10                 . M10 = &B; pop &A into A
+ ,ATI,9                  . M9  = &A
+ ,WTC,*WДЛИHA*           . load NW
+ BASE:14,VTM,            . M14 = NW (full-word loop counter)
+ 12,VTM,BASE             . M12 -> BASE (offsets 45B..50B -> consts)
+C     Compare NW full 48-bit words (upper 36 bits, then lower 12 bits)
+ WLOOP:9,XTA,            . A = A(i)
+ 14,VZM,TAIL             . if NW == 0, compare trailing partial word
+ ,ASN,64+12              . upper 36 bits of A(i) -> bits 36..1
+ 12,AOX,47B              . tag with INT 0 (M12+47B)
+ 10,XTS,                 . push A_hi; A = B(i)
+ ,ASN,64+12              . upper 36 bits of B(i) -> bits 36..1
+ 12,AOX,47B              . tag with INT 0
+ 15,X-A,                 . A = A_hi - B_hi
+ ,U1A,RETLT              . if A_hi < B_hi -> return -1
+ 12,AEX,47B              . test if A_hi - B_hi == 0
+ ,U1A,RETGT              . if A_hi > B_hi -> return +1
+ 9,XTA,                  . reload A(i) for low 12 bits
+ 12,AAX,45B              . A &= 07777 (M12+45B)
+ 12,AOX,47B              . tag with INT 0
+ 10,XTS,                 . push A_lo; A = B(i)
+ 12,AAX,45B              . B &= 07777
+ 12,AOX,47B              . tag with INT 0
+ 15,X-A,                 . A = A_lo - B_lo
+ ,U1A,RETLT              . if A_lo < B_lo -> return -1
+ 12,AEX,47B              .
+ ,U1A,RETGT              . if A_lo > B_lo -> return +1
+ 10,UTM,1                . advance B pointer
+ 9,UTM,1                 . advance A pointer
+ 14,UTM,-1               . decrement remaining full words
+ ,UJ,WLOOP               . next word
+ RETLT:12,XTA,46B        . A = -1 (M12+46B)
+ ,UJ,RET                 .
+ RETGT:12,XTA,50B        . A = +1 (M12+50B)
+ RET:,NTR,22B            . restore Fortran RAU mode
+ 13,UJ,                  . return
+C     Compare trailing partial word using *WДЛИHA*+1 (N1) and +2 (N2)
+ TAIL:,WTC,DL1           . load N1
+ 14,VTM,                 . M14 = N1
+ 14,VZM,TAILHI           . if N1 == 0, only upper 24-bit half used
+ ,ASN,64+24              . compare full upper 24 bits first
+ 12,AOX,47B              .
+ 10,XTS,                 . push A_u24; A = B(i)
+ ,ASN,64+24              .
+ 12,AOX,47B              .
+ 15,X-A,                 . A_u24 - B_u24
+ ,U1A,RETLT              .
+ 12,AEX,47B              .
+ ,U1A,RETGT              .
+ ,WTC,DL2                . upper 24 equal -> compare N2-24 low bits
+ 14,VTM,-24              . M14 = N2 - 24 (1..24)
+ 9,XTA,                  . A = A(i)
+ 14,UTC,*W24*            .
+ ,AAX,-1                 . mask with *W24*[M14 - 1]
+ 12,AOX,47B              .
+ 10,XTS,                 . push masked A; A = B(i)
+ CMPM:14,UTC,*W24*       .
+ ,AAX,-1                 . mask B with *W24*[M14 - 1]
+ 12,AOX,47B              .
+ 15,X-A,                 . A_masked - B_masked
+ ,U1A,RETLT              . if A < B -> -1
+ 12,AEX,47B              .
+ ,U1A,RETGT              . if A > B -> +1
+ 12,XTA,47B              . all equal -> return 0
+ ,UJ,RET                 .
+ TAILHI:,WTC,DL2         . N1 == 0: compare top N2 bits of upper half
+ 14,VTM,                 . M14 = N2 (1..24)
+ 9,XTA,                  . A = A(i)
+ ,ASN,64+24              . shift upper 24 bits into low 24 bits
+ 14,UTC,*W24*            .
+ ,AAX,-1                 . mask with *W24*[N2 - 1]
+ 12,AOX,47B              .
+ 10,XTS,                 . push masked A; A = B(i)
+ ,ASN,64+24              . shift B upper 24 bits into low 24 bits
+ ,UJ,CMPM                . finish masked comparison
+ ,LOG,7777               . M12+45B: 12-bit mask
+ ,INT,-1                 . M12+46B: return value -1 (A < B)
+ ,INT,0                  . M12+47B: return value  0 (A == B) / INT 0
+ ,INT,1                  . M12+50B: return value +1 (A > B)
+ ,END,

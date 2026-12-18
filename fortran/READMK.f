@@ -1,3 +1,17 @@
+C=======================================================================
+C     READMK - Define a macro (*nM=text$) into /MKR/ and /RMK/.
+C
+C     On first call (STV.ne.1), resets macro pool counters M1=0, M2=0
+C     and sets STV=1. Copies characters starting at SC1 in /INS/ (and
+C     subsequent cards via GETSTR) into MKR up to the '$' terminator
+C     (SC2=22). Requires macro numbers to be sequential (NRM = M2+1)
+C     and records the 2-byte end offset in RMK.
+C
+C     Parameters: none (reads /NRM/, /INS/; updates /MKR/, /RMK/,
+C                 /STV/, /SCANER/).
+C     Errors: KLAIDA(90) if total macro text > 3000 chars;
+C             KLAIDA(91) if macro number is out of sequence or repeated.
+C=======================================================================
       subroutine READMK
       integer INS, I1, I2, I3, MKR, M1, M2, RMK, NRM, STV
       integer SC1, SC2, SC3

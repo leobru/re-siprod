@@ -1,3 +1,14 @@
+C=======================================================================
+C     APNOTF - Emit *NOT page header ('HIPO <id>' and right-side tag).
+C
+C     Reads up to two tokens remaining on the '*NOT' directive card via
+C     WHATYP: writes '*P' (if GOT.ne.1) + '*4GHIPO <tok1>', and if a
+C     second token is present, right-aligns 'P<tok2>' near PAGE(2).
+C     Then calls NAMENF to format the centered block title card.
+C
+C     Parameters: none (reads /PAGE/, /GOT/; updates /INS/, /SCANER/,
+C                 /TYPE/, /WHO/, /KORT/, /EGO/).
+C=======================================================================
       subroutine APNOTF
       integer PAGE, INS, I1, I2, I3, SC1, SC2, SC3
       integer T1, T2, T3, T4, W1, W2, GOT, P1, P2

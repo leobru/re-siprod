@@ -1,0 +1,224 @@
+C=======================================================================
+C     RASPI / RASPS / RASPS1 / COPYBI - Bit-field extraction, copying,
+C                                       and decimal ASCII formatting.
+C
+C     Fortran signatures:
+C       SUBROUTINE RASPI(SRC, P, L, DST)
+C         Extracts L-bit unsigned field at MSB bit P (1..48) of SRC:
+C           DST = (SRC >> (P - L)) & ((1 << L) - 1)  (as Fortran int).
+C
+C       SUBROUTINE RASPS(SRC, P, L, DST, JPOS, WIDTH)
+C         Extracts the L-bit unsigned field from SRC and writes it as
+C         right-justified, space-padded decimal ASCII of width WIDTH
+C         into packed 6-char/word array DST starting at byte JPOS.
+C
+C       SUBROUTINE RASPS1(SRC, P, L, DST, JPOS, NCHAR)
+C         Extracts the L-bit unsigned field from SRC and writes it as
+C         left-justified decimal ASCII (no leading spaces; '0' if zero)
+C         into DST starting at byte JPOS; returns digit count in NCHAR.
+C
+C       SUBROUTINE COPYBI(SRC, P, L, DST, Q)
+C         Copies the L-bit field at MSB bit P of SRC into the L-bit
+C         field at MSB bit Q of DST, preserving all other bits of DST.
+C
+C     Linked by SIPROD (RASPS and RASPS1 called by formatting/overlays).
+C=======================================================================
+ RASPI:,NAME,
+ SYTOBIN:,SUBP,
+ KONSTA:,SUBP,
+ SYTWR:,EQU,SYTOBIN+2    . write 8-bit byte M10[10B] at (M14, M11)
+ SYTBCD:,EQU,SYTOBIN+3   . convert Fortran integer A -> packed BCD
+ SYTDIV:,EQU,SYTOBIN+5   . split 1-based byte pos -> M7=word, M9=byte
+C
+C     Entry RASPI(SRC, P, L, DST)
+C
+ ,ITS,7                  . push &DST; A = M7
+ 7,VTM,DORPI             . M7 = continuation for RASPI
+ ,ITS,13                 . push M7; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop saved M7
+C
+C     Common preamble (all 4 entries):
+C       Pops saved M7 -> 14B, &DST -> M14/26B, &L -> 24B, &P -> 23B,
+C       &SRC -> M12/25B; extracts L-bit unsigned field into A; sets
+C       M13 = L; jumps to continuation in M7.
+C
+ PREAMB:10,STX,14B       . M10[14B] = caller M7; pop &DST
+ ,NTR,3                  . unnormalized integer mode
+ ,ATI,14                 . M14 = &DST
+ 10,STX,26B              . M10[26B] = &DST; pop &L
+ ,ATI,11                 .
+ 10,STX,24B              . M10[24B] = &L; pop &P
+ ,ATI,9                  .
+ 10,STX,23B              . M10[23B] = &P; pop &SRC
+ ,ATI,12                 . M12 = &SRC
+ 10,ATX,25B              . M10[25B] = &SRC (leave saved_A on stack)
+ 10,WTC,24B              .
+ ,XTA,                   . A = L (bit-field width)
+ 8,A+X,3                 . align integer L
+ ,ATI,13                 . M13 = L
+ ,X-A,                   . A = -L (since X is 0 at addr 0)
+ ,ATI,11                 . M11 = -L
+ 10,WTC,23B              .
+ ,XTA,                   . A = P (1-based MSB bit position)
+ 8,A+X,3                 . align integer P
+ ,ATI,9                  . M9 = P
+ 12,XTA,                 . A = SRC word
+ 11,UTC,                 . C = -L
+ 9,ASN,64                . shift SRC right by (P - L)
+ 13,UTC,                 . C = L
+ 8,AAX,11B               . A &= (2**L - 1) (KONSTA[11B + L])
+ 7,UJ,                   . jump to entry continuation in M7
+C
+C     RASPI continuation: store extracted integer into DST
+C
+ DORPI:8,AOX,3           . tag extracted field as Fortran integer
+ 14,ATX,                 . DST = extracted integer
+ EXIT:10,WTC,14B         .
+ 7,VTM,                  . restore caller M7
+ 15,XTA,                 . pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C=======================================================================
+C     Entry RASPS(SRC, P, L, DST, JPOS, WIDTH)
+C=======================================================================
+ RASPS:,ENTRY,
+ ,ITS,13                 . push &WIDTH; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &WIDTH
+ 10,STX,13B              . M10[13B] = &WIDTH; pop &JPOS
+ 10,STX,22B              . M10[22B] = &JPOS; pop &DST
+ ,ITS,7                  . push &DST; A = M7
+ 7,VTM,DORPS             . continuation -> DORPS
+ ,UJ,PREAMB              . extract L-bit field into A
+ DORPS:8,AOX,3           . tag extracted value as Fortran integer
+ 13,VJM,SYTBCD           . convert A -> 12-nibble packed BCD in A
+ 10,WTC,22B              .
+ ,XTS,                   . push BCD; A = JPOS
+ 13,VJM,SYTDIV           . M7 = (JPOS-1)/6, M9 = (JPOS-1) mod 6 + 1
+ 7,J+M,14                . M14 = &DST + word offset
+ 9,MTJ,11                . M11 = byte 1..6
+ 10,WTC,13B              .
+ ,XTA,                   . A = WIDTH
+ ,ATI,9                  . M9 = WIDTH
+ 11,UTM,-7               . M11 = -6..-1 (for SYTWR)
+ ,XTA,                   . A = 0
+ 10,ATX,13B              . M10[13B] = 0 (non-zero digit seen flag)
+ 9,UTM,-12               . M9 = WIDTH - 12
+ ,ITA,9                  .
+ 8,AAX,4                 . is WIDTH < 12?
+ ,U1A,SHORTW             . if WIDTH < 12, skip top (12 - WIDTH) nibs
+ 8,XTA,116B              . A = ASCII ' ' (040)
+ 10,ATX,10B              . M10[10B] = ' '
+ SPCL:9,UTM,-1           . emit (WIDTH - 12) leading spaces
+ 13,VJM,SYTWR            . write ' '
+ 9,V1M,SPCL              .
+ 9,VTM,14B               . M9 = 12 (emit all 12 BCD digits)
+ DIGLP:9,UTM,-1          . decrement remaining digit count (11..0)
+ 15,XTA,                 . pop BCD
+ ,ASN,64-4               . shift left 4 bits -> top nibble in Y[4:1]
+ 15,ATX,                 . push remaining BCD
+ ,YTA,                   . A = current BCD digit (0..9)
+ 10,ATX,10B              . M10[10B] = digit
+ 10,AOX,13B              . digit == 0 AND no non-zero seen yet?
+ ,UZA,LEADZ              . if leading zero, emit space (unless last)
+ 10,XTA,10B              . A = digit
+ 8,AOX,117B              . A |= '0' (060) -> ASCII '0'..'9'
+ 10,ATX,10B              .
+ 10,ATX,13B              . mark non-zero digit seen
+ 13,VJM,SYTWR            . write ASCII digit
+ 9,V1M,DIGLP             . loop while more digits remain
+ ,UJ,DONEPS              .
+ LEADZ:8,XTA,116B        . A = ' ' (040)
+ 9,V1M,EMITL             . if not last digit, emit ' '
+ 8,XTA,117B              . last digit of zero value -> emit '0'
+ EMITL:10,ATX,10B        .
+ 13,VJM,SYTWR            . write ' ' or '0'
+ 9,V1M,DIGLP             .
+ DONEPS:15,UTM,-1        . drop BCD word from stack
+ ,UJ,EXIT                . restore M7 & return
+ SHORTW:,ITA,9           . WIDTH < 12: M9 = WIDTH - 12 (< 0)
+ ,ASN,64-2               . A = (WIDTH - 12) * 4 (negative shift)
+ 9,UTM,14B               . M9 = WIDTH (digit loop count)
+ ,STI,13                 . M13 = -(12 - WIDTH)*4; pop BCD into A
+ 13,ASN,64               . shift BCD left to discard unused top nibs
+ 15,ATX,                 . push aligned BCD
+ ,UJ,DIGLP               . emit WIDTH digits
+C=======================================================================
+C     Entry RASPS1(SRC, P, L, DST, JPOS, NCHAR)
+C=======================================================================
+ RASPS1:,ENTRY,
+ ,ITS,13                 . push &NCHAR; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &NCHAR
+ 10,STX,13B              . M10[13B] = &NCHAR; pop &JPOS
+ 10,STX,22B              . M10[22B] = &JPOS; pop &DST
+ ,ITS,7                  . push &DST; A = M7
+ 7,VTM,DORPS1            . continuation -> DORPS1
+ ,UJ,PREAMB              . extract L-bit field into A
+ DORPS1:8,AOX,3          . tag extracted value as Fortran integer
+ 13,VJM,SYTBCD           . convert A -> packed BCD
+ ,ASN,64-8               . skip top 2 zero nibbles (leave 10 digits)
+ 10,WTC,22B              .
+ ,XTS,                   . push BCD; A = JPOS
+ 13,VJM,SYTDIV           . M7 = (JPOS-1)/6, M9 = (JPOS-1) mod 6 + 1
+ 7,J+M,14                . M14 = &DST + word offset
+ 9,MTJ,11                .
+ 11,UTM,-7               . M11 = -6..-1 (for SYTWR)
+ ,XTA,                   . A = 0
+ 9,VTM,-9                . loop counter for 10 digits (-9..0)
+ 10,ATX,7                . M10[7] = 0 (non-zero digit seen flag)
+ 7,VTM,                  . M7 = 0 (output character count -> NCHAR)
+ D1LP:15,XTA,            . pop BCD
+ ,ASN,64-4               . shift left 4 -> top nibble in Y[4:1]
+ 15,ATX,                 . push remaining BCD
+ ,YTA,                   . A = digit (0..9)
+ 10,ATX,10B              . M10[10B] = digit
+ 10,AOX,7                . leading zero?
+ ,UZA,SKIPZ              . skip leading zero (unless last digit)
+ D1EMIT:7,UTM,1          . NCHAR += 1
+ 10,XTA,10B              . A = digit
+ 8,AOX,117B              . A |= '0' (060)
+ 10,ATX,10B              .
+ 10,ATX,7                . mark non-zero digit seen
+ 13,VJM,SYTWR            . write ASCII digit to DST
+ 9,VLM,D1LP              . loop over all 10 digits
+ ,ITA,7                  . A = NCHAR
+ 8,AOX,3                 . tag as Fortran integer
+ 10,WTC,13B              .
+ ,ATX,                   . store NCHAR
+ ,UJ,DONEPS              . drop BCD, restore M7 & return
+ SKIPZ:9,VZM,LASTZ       . if last digit (M9 == 0), emit '0'
+ 9,UTM,1                 . else skip leading zero and advance loop
+ ,UJ,D1LP                .
+ LASTZ:,UJ,D1EMIT        . emit '0' for value 0
+C=======================================================================
+C     Entry COPYBI(SRC, P, L, DST, Q)
+C=======================================================================
+ COPYBI:,ENTRY,
+ ,ITS,13                 . push &Q; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &Q
+ 10,STX,22B              . M10[22B] = &Q; pop &DST
+ ,ITS,7                  . push &DST; A = M7
+ 7,VTM,DOCPY             . continuation -> DOCPY
+ ,UJ,PREAMB              . extract L-bit field -> A (M13=L, M14=&DST)
+ DOCPY:10,WTC,22B        .
+ ,XTS,                   . push extracted field; A = Q (dst MSB bit)
+ 8,X-A,3                 . A = -Q
+ ,ATI,9                  . M9 = -Q
+ 13,MTJ,11               . M11 = L
+ 11,UTC,                 . C = L
+ 8,XTA,11B               . A = (2**L - 1)
+ 11,UTC,                 . C = L
+ 9,ASN,64                . shift mask left by (Q - L) (n = L - Q)
+ 8,AEX,2                 . invert mask: ~(((2**L - 1) << (Q - L)))
+ 14,AAX,                 . clear target L-bit slot in DST
+ 10,STX,7                . M10[7] = masked DST; pop extracted field
+ 11,UTC,                 . C = L
+ 9,ASN,64                . shift extracted field left by (Q - L)
+ 10,AOX,7                . OR into masked DST
+ 14,ATX,                 . store updated DST
+ ,UJ,EXIT                . restore M7 & return
+ ,END,

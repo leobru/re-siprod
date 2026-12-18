@@ -1,3 +1,14 @@
+C=======================================================================
+C     WRILIN - Emit vertical stem line below the *HCH top node box.
+C
+C     Computes top-box center column CEN = O1 + O2/2, estimates top-box
+C     height O3 via ONESTR, and emits '*<N3>(*<CEN>GI*/)' to draw N3
+C     vertical '|' rows down to the horizontal connector bar.
+C
+C     Parameters: none (reads /PAGE/, /ONE/, /NUM/, /KOMA/; updates
+C                 /CEN/, /WHO/, /KORT/, /EGO/).
+C     Errors: KLAIDA(130) if computed stem height N3 <= 0.
+C=======================================================================
       subroutine WRILIN
       integer PAGE, CEN, W1, W2, O1, O2, O3, NUM, IN1, IN2
       integer K1, K2, K3, P

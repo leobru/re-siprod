@@ -1,3 +1,15 @@
+C=======================================================================
+C     STANDA - Activate ESKD Format A page geometry (84 x 70).
+C
+C     If called mid-document (ARPI.ne.10), flushes the current sheet
+C     (emitting a blank right half if on an odd 2-up page) before
+C     switching. Loads Format A geometry (84, 70, 11, 67, 6, 6, 60, 4)
+C     into /PAGE/, /LOL/, and /FORMA/, sets REGIM(1)=10, NUST(1)=10,
+C     ST1=10, and starts the new page via BEGPG when ARPI.ne.10.
+C
+C     Parameters: none (updates /STAND/, /FORMA/, /PAGE/, /REGIM/,
+C                 /LOL/, /NUST/).
+C=======================================================================
       subroutine STANDA
       integer ST1, ST2, ST3, FORMA, PAGE, REGIM, LOL, NUST
       integer ND1, ND2, ND3, ARPI, ITAB(8)

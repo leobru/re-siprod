@@ -1,3 +1,15 @@
+C=======================================================================
+C     VIAPUZ - Render active *STP header and *STG footer onto the sheet.
+C
+C     Using the saved page geometry in /PUFOR/, centers TEKST(1..24)
+C     above the text area when ST3(1).ne.0 and TEKST(25..48) below the
+C     text area when ST3(2).ne.0, writing each via TOPAGE. Decrements
+C     duration counters ST4(1..2) and clears ST3 when they reach 0.
+C     Restores ND1, IS2, IS3 before returning.
+C
+C     Parameters: none (reads /TEKST/, /PUFOR/; updates /STAND/, /STR/,
+C                 /NDAB/ temporarily, and /EGO/ via TOPAGE).
+C=======================================================================
       subroutine VIAPUZ
       integer ST1, ST2, ST3, ST4, TEKST, IT1, ND1, ND2, ND3
       integer STR, IS1, IS2, IS3, PUFOR

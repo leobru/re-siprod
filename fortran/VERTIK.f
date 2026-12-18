@@ -1,3 +1,17 @@
+C=======================================================================
+C     VERTIK - Space N3 vertical connector columns across width N2.
+C
+C     Distributes N3 integer column positions evenly starting at N1
+C     over span N2 (distributing remainder spaces to the rightmost
+C     intervals) and packs each 2-byte column into /VER/, incrementing
+C     IV for each position.
+C
+C     Parameters:
+C       N1 (in) - starting column position.
+C       N2 (in) - total span width in columns.
+C       N3 (in) - number of connector positions to generate (>= 2).
+C     Side effects: updates /VER/ (VER, IV).
+C=======================================================================
       subroutine VERTIK(N1, N2, N3)
       integer VER, IV
       common /VER/ VER(4), IV

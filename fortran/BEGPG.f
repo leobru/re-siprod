@@ -1,3 +1,17 @@
+C=======================================================================
+C     BEGPG - Begin a new page in the sheet image buffer /EGO/.
+C
+C     Increments page number ND2, snapshots /PAGE/ into /PUFOR/, and
+C     computes the left/right text columns IS2..IS3 (adding +64 on
+C     even 2-up pages). Clears E1 when starting a fresh sheet (unless
+C     APJ=10 or inside a table). Draws the optional rectangular page
+C     frame (dots/dashes/bars when REGIM(8)=0) and centered '- n -'
+C     page number (when REGIM(5)=1), then positions ND1=P4+1 and calls
+C     BEGSTR (and WTBACK when inside a table).
+C
+C     Parameters: none (updates /NDAB/, /STR/, /PUFOR/, /STAND/, /DYD/,
+C                 /EGO/, /PUS/).
+C=======================================================================
       subroutine BEGPG
       integer ND1, ND2, ND3, ND4, STR, IS1, IS2, IS3
       integer COMTIT, IC1, NUST, D1, D2, D3, PUFOR

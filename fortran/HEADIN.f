@@ -1,3 +1,16 @@
+C=======================================================================
+C     HEADIN - Format a chapter or section heading (auxiliary routine).
+C
+C     When H2.ne.2, starts a new page and centers the heading via
+C     TITLE. When H2=2, skips 2 lines (forcing a page break if <= 10
+C     lines remain), indents /FORMA/ temporarily, formats INS(SC1..I3-1)
+C     via DOUBLE, and skips 2 more lines. Sets H1=10 while active and
+C     advances SC1 past I3.
+C
+C     Parameters: none (updates /HED/, /FORMA/, /REGIM/, /NUST/,
+C                 /SCANER/, /NDAB/).
+C     Errors: KLAIDA(110) if narrowed text width <= 5.
+C=======================================================================
       subroutine HEADIN
       integer INS, I1, I2, I3, STR, IS1, IS2, IS3, H1, H2
       integer SC1, SC2, SC3, ND1, ND2, ND3, FORMA, REGIM, NUST, PAGE

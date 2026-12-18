@@ -1,0 +1,34 @@
+C=======================================================================
+C     KCOUNT - Population count (total 1-bits) over an array of words.
+C
+C     Fortran signature:
+C       INTEGER FUNCTION KCOUNT(ARR, N)
+C
+C     Parameters:
+C       ARR (in) - array of N 48-bit words.
+C       N   (in) - word count (N >= 1).
+C
+C     Returns (in A):
+C       Fortran integer total count of set bits across ARR(1..N).
+C
+C     Not linked by SIPROD (bundled utility in siprod.bin).
+C=======================================================================
+ KCOUNT:,NAME,
+ ,ATI,9                  . M9 = &N
+ ,NTR,3                  . suppress round/norm for integer negation
+ 9,XTA,                  . A = N
+ ,UTC,INT0               .
+ ,X-A,                   . A = 0 - N = -N
+ ,STI,9                  . M9 = -N; pop &ARR into A
+ ,ATI,11                 . M11 = &ARR(1)
+ 9,UTM,1                 . M9 = -(N - 1) (VLM loops N times)
+ ,XTA,                   . A = 0 (running 1-bit count; mem[0]=0)
+ LOOP:11,XTS,            . push count; A = ARR(i)
+ 15,ACX,                 . A = popcount(A) + popped count
+ 11,UTM,1                . advance pointer to ARR(i+1)
+ 9,VLM,LOOP              . loop while M9 != 0 (M9 += 1)
+ ,UTC,INT0               .
+ ,AOX,                   . tag total count as Fortran integer
+ 13,UJ,                  . return count in A
+ INT0:,INT,0             . Fortran integer 0
+ ,END,

@@ -1,3 +1,14 @@
+C=======================================================================
+C     CSTRIN - Emit a '*0MCS N1 N2' margin command card via WRIKOR.
+C
+C     Formats N1 (left margin) and N2 (text width) with RASPS+HOWSMB,
+C     writes '*0MCS<N1> <N2>' into /KORT/, and flushes via ENDKOR.
+C
+C     Parameters:
+C       N1 (in) - left margin offset (1-based).
+C       N2 (in) - line text width in columns.
+C     Side effects: updates /WHO/, /KORT/, /EGO/.
+C=======================================================================
       subroutine CSTRIN(N1, N2)
       integer W1, W2, N1, N2, M1, M2, P
       common /WHO/ W1, W2

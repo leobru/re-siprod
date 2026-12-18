@@ -1,3 +1,18 @@
+C=======================================================================
+C     KOKSON - Prepare WRREM line-drawing parameters for one cell side
+C              (Lithuanian "koks sonas" = which side).
+C
+C     Dispatches on side S1 in /SEP/:
+C       1 (top) / 2 (bottom): horizontal '-' (stride S4=1) across
+C         columns A3+1..A4-1 at row A1 or A2.
+C       3 (left) / 4 (right): vertical 'I' (stride S4=132, one sheet
+C         line) at column A3 or A4 from row A1 down to A2 (or page
+C         bottom if cell crosses a page boundary).
+C     Stores start/end/stride/row-offset/glyph in S2..S6 of /SEP/.
+C
+C     Parameters: none (reads /ADR/, /SEK/, /LYG/, /REGIM/, /LRE/,
+C                 /PAGE/; updates /SEP/).
+C=======================================================================
       subroutine KOKSON
       integer S1, S2, S3, S4, S5, S6, A1, A2, A3, A4
       integer SEK, L1, L2, L3, REGIM, LRE, P1, P2, P3, P4, B

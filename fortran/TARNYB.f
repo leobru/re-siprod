@@ -1,3 +1,18 @@
+C=======================================================================
+C     TARNYB - Emit indented structured-pseudocode keywords for *NOT
+C              (Lithuanian "tarnybinis zodis" = reserved keyword).
+C
+C     Handles token classes T1 from WHATYP:
+C       1 (DO/WHILE/IF/CASE/PERFORM/BEGIN): increases indent NF1 by 4,
+C         checks for 'DO WHILE' pair (sets SAL=10), emits keyword and
+C         sets body margins via CSTRIN(NF2, NF3).
+C       2 (THEN/ELSE): aligns keyword at NF1 and indents body by +4.
+C       3 (END <kw>): aligns 'END <next-token>' at NF1, decreases
+C         indent NF1 by 4, and updates margins via CSTRIN.
+C
+C     Parameters: none (reads /PAGE/, /TYPE/; updates /NOTF/, /SAL/,
+C                 /WHO/, /KORT/, /EGO/).
+C=======================================================================
       subroutine TARNYB
       integer PAGE, T1, T2, T3, T4, T5, KORT, IK1
       integer NF1, NF2, NF3, W1, W2, SAL, P

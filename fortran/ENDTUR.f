@@ -1,3 +1,12 @@
+C=======================================================================
+C     ENDTUR - Print all accumulated Table of Contents sheets from E4.
+C
+C     Computes the number of populated 2400-word sheets from F1 and
+C     J2 (2-up vs wide) and prints each sheet (22 words/line) via
+C     FORMAT 30 (22A6).
+C
+C     Parameters: none (reads /EGO/, /FOR/, /JAU/).
+C=======================================================================
       subroutine ENDTUR
       integer E1, E2, F1, F2, J1, J2
       common /EGO/ E1(8601), E2(4800)

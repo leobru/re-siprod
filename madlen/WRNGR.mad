@@ -1,0 +1,202 @@
+C=======================================================================
+C     WRNGR - Copy N equal-width L-bit groups between packed arrays.
+C
+C     Fortran signature:
+C       SUBROUTINE WRNGR(SRC, IPOS, DST, JPOS, N, L, IERR)
+C
+C     Parameters:
+C       SRC  (in)     - source packed 48-bit word array.
+C       IPOS (in)     - 1-based starting group index in SRC (MSB-first).
+C       DST  (in/out) - destination packed 48-bit word array.
+C       JPOS (in)     - 1-based starting group index in DST (MSB-first).
+C       N    (in)     - number of L-bit groups to copy (N >= 1).
+C       L    (in)     - group width in bits (must divide 48 evenly:
+C                       1, 2, 3, 4, 6, 8, 12, 16, 24, or 48).
+C       IERR (out)    - status code:
+C                         0 = ok,
+C                        -1 = N <= 0,
+C                        -2 = IPOS <= 0 or JPOS <= 0,
+C                        -3 = L <= 0 or L does not divide 48.
+C
+C     Notes on original binary:
+C       - When the group cursor wraps past the 48-bit word boundary
+C         at CPYLP, M9/M11 reset without incrementing M12/M14 (wraps
+C         within the same word).
+C       - Contains two unreachable error-return fragments (DEAD1,
+C         DEAD2) inherited from RINT when originally written.
+C       - Not linked by SIPROD (bundled utility in siprod.bin).
+C=======================================================================
+ WRNGR:,NAME,
+ KONSTA:,SUBP,
+ SYTOBIN:,SUBP,
+ ,ITS,13                 . push &IERR; A = ret addr
+ 13,VJM,KONSTA           . M8 -> CONST, M10 -> SCRAT
+ 10,STX,11B              . M10[11B] = ret addr; pop &IERR
+ 10,STX,16B              . M10[16B] = &IERR; pop &L
+ 10,STX,25B              . M10[25B] = &L; pop &N
+ 10,STX,21B              . M10[21B] = &N; pop &JPOS
+ 10,STX,24B              . M10[24B] = &JPOS; pop &DST
+ ,STI,14                 . M14 = &DST; pop &IPOS
+ 10,STX,22B              . M10[22B] = &IPOS; pop &SRC
+ ,STI,12                 . M12 = &SRC; pop caller saved_A
+ ,ITS,7                  . push caller saved_A back; A = M7
+ 10,ATX,14B              . M10[14B] = caller M7
+ 8,XTA,3                 . A = INT 0
+ 10,WTC,16B              .
+ ,ATX,                   . IERR = 0
+ 10,WTC,21B              .
+ ,XTA,                   . A = N
+ ,NTR,3                  .
+ 8,X-A,3                 . A = -N
+ ,UZA,ERRM1              . if N <= 0: IERR = -1
+ 10,ATX,13B              . M10[13B] = -N
+ 10,WTC,25B              .
+ ,XTA,                   . A = L
+ 8,A+X,3                 . align L
+ ,U1A,ERRM3              . if L < 0: IERR = -3
+ 10,ATX,12B              . M10[12B] = L
+ 8,AAX,10B               . strip exponent
+ 11,VTM,                 . M11 = 0 (running multiple of L)
+ ,ATI,9                  . M9 = L
+ 7,VTM,                  . M7 = 0 (groups per word G = 48 / L)
+C     Verify L divides 48 evenly and compute G = 48 / L in M7
+ DIV48:9,J+M,11          . M11 += L
+ 7,UTM,1                 . G += 1
+ 11,UTM,-48              . test M11 == 48
+ 11,VZM,GOTG             . exact divisor -> G in M7
+ ,ITA,11                 .
+ 8,AAX,4                 . test M11 < 48 (negative after -48)
+ ,UZA,ERRM3              . if M11 >= 48 (overshot): IERR = -3
+ 11,UTM,60B              . restore M11 (+48) and keep adding L
+ ,UJ,DIV48               .
+ GOTG:,ITA,7             . A = G (groups per 48-bit word)
+ 8,AOX,3                 .
+ 10,ATX,23B              . M10[23B] = G
+ 10,XTA,23B              .
+ 8,X-A,3                 . A = -G
+ 10,ATX,21B              . M10[21B] = -G
+C     Convert IPOS and JPOS to (word_offset M7, group_in_word M11)
+ 10,WTC,22B              .
+ ,XTA,                   . A = IPOS
+ 13,VJM,DIVG             . M7 = (IPOS-1)/G, M11 = (IPOS-1) mod G + 1
+ 7,UTM,1                 . test M7 == -1 (IPOS <= 0)
+ 7,VZM,ERRM2             . if IPOS <= 0: IERR = -2
+ 7,UTM,-1                . restore M7
+ 11,MTJ,9                . M9 = src group in word (1..G)
+ 10,WTC,24B              .
+ ,XTA,                   . A = JPOS
+ 7,J+M,12                . M12 = &SRC + src word offset
+ 13,VJM,DIVG             . M7 = (JPOS-1)/G, M11 = (JPOS-1) mod G + 1
+ 7,UTM,1                 . test M7 == -1 (JPOS <= 0)
+ 7,VZM,ERRM2             . if JPOS <= 0: IERR = -2
+ 7,UTM,-1                . restore M7
+ 7,J+M,14                . M14 = &DST + dst word offset
+ 7,VTM,                  . M7 = 0
+ 10,XTA,12B              . A = L
+ ,X-A,                   . A = -L
+ 10,ATX,17B              . M10[17B] = -L
+C     Multiply src/dst group indices M9, M11 by L to get bit offsets
+ MUL9:9,VZM,GOT9         . M7 = M9 * L (repeated addition)
+ 10,WTC,12B              .
+ 7,UTM,                  . M7 += L
+ 9,UTM,-1                .
+ ,UJ,MUL9                .
+ GOT9:7,MTJ,9            . M9 = src_grp * L
+ 7,VTM,                  .
+ MUL11:11,VZM,GOT11      . M7 = M11 * L
+ 10,WTC,12B              .
+ 7,UTM,                  . M7 += L
+ 11,UTM,-1               .
+ ,UJ,MUL11               .
+ GOT11:7,MTJ,11          . M11 = dst_grp * L (L..48)
+ 10,WTC,12B              . C = L
+ 8,XTA,11B               . A = (2**L - 1) (L-bit mask)
+ 10,ATX,26B              . M10[26B] = L-bit mask
+ 10,XTA,13B              . A = -N
+ ,ATI,7                  . M7 = -N (group copy loop counter)
+ ,ITA,9                  .
+ ,X-A,                   . A = -(src_grp * L) (-L..-48)
+ ,ATI,9                  . M9 = -(src_grp * L)
+C     Copy N L-bit groups
+ CPYLP:7,VZM,EXIT        . if all N groups copied, exit
+ 10,XTA,26B              . A = L-bit mask
+ 12,XTS,                 . push mask; A = [M12] (SRC word)
+ 9,ASN,64+48             . shift SRC right by (48 - src_grp*L)
+ 15,AAX,                 . isolate L-bit group
+ 11,ASN,64-48            . shift group left by (48 - dst_grp*L)
+ 10,XTS,26B              . push shifted group; A = L-bit mask
+ 11,ASN,64-48            . shift mask left to dst slot
+ 8,AEX,2                 . invert mask
+ 14,AAX,                 . clear target L-bit slot in [M14]
+ 15,AOX,                 . pop shifted group & OR into [M14]
+ 14,ATX,                 . store updated [M14]
+ 7,UTM,1                 . advance remaining count (-N -> 0)
+ 9,UTM,60B               . check if M9 == -48 (last group in word)
+ 9,VZM,WRAP9             .
+ 9,UTM,-48               . restore M9
+ WRAP9:10,WTC,17B        .
+ 9,UTM,                  . M9 -= L (next src group; wraps in word)
+ 11,UTM,-48              . check if M11 == 48 (last group in word)
+ 11,VZM,WRAP11           .
+ 11,UTM,60B              . restore M11
+ WRAP11:10,WTC,12B       .
+ 11,UTM,                 . M11 += L (next dst group; wraps in word)
+ ,UJ,CPYLP               .
+ EXIT:10,WTC,14B         .
+ 7,VTM,                  . restore caller M7
+ 15,XTA,                 . pop caller saved_A
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+C     Internal helper DIVG: split 1-based group pos A by G -> M7, M11
+ DIVG:,NTR,7             .
+ 8,A+X,3                 . align pos
+ ,U1A,DIVBAD             . if pos < 0: M7 = -1
+ ,ATI,11                 . M11 = pos
+ 7,VTM,                  . M7 = 0 (quotient = word offset)
+ 11,VZM,DIVBAD           . if pos == 0: M7 = -1
+ DIVLP:10,WTC,21B        . C = -G
+ 11,UTM,                 . M11 -= G
+ 11,VZM,DIVDN            . if exact multiple, done (add G back)
+ ,ITA,11                 .
+ 8,AAX,4                 . if M11 < 0, done (add G back)
+ ,U1A,DIVDN              .
+ 7,UTM,1                 . M7 += 1
+ ,UJ,DIVLP               .
+ DIVDN:10,WTC,23B        . C = +G
+ 11,UTM,                 . M11 = ((pos - 1) mod G) + 1 (1..G)
+ 13,UJ,                  . return
+C     Error exits (IERR = -1, -2, -3)
+ ERRM2:8,XTA,10B         . raw -1
+ 8,AEX,                  . ^ 1 -> raw -2 (IPOS/JPOS <= 0)
+ ,UJ,SETERR              .
+ :10,XTA,12B             . unreachable stub (copied from RINT)
+ ,ATI,9                  .
+ 9,J+M,11                .
+ ,ITA,11                 .
+ ,UJ,SETERR              .
+ ERRM3:8,XTA,10B         . raw -1
+ 8,AEX,7                 . ^ 2 -> raw -3 (invalid L)
+ ,UJ,SETERR              .
+ ERRM1:8,XTA,10B         . raw -1 (N <= 0)
+ SETERR:8,AOX,3          . tag error code as Fortran integer
+ 10,WTC,16B              .
+ ,STX,                   . store IERR; pop caller saved_A
+ 10,WTC,14B              .
+ 7,VTM,                  . restore caller M7
+ ,NTR,6                  . restore default Fortran RAU mode
+ 10,WTC,11B              .
+ ,UJ,                    . return
+ 15,UTM,-2               . unreachable stub (copied from RINT)
+ 8,XTA,10B               .
+ 8,AOX,3                 .
+ 10,WTC,17B              .
+ ,STX,                   .
+ 10,WTC,14B              .
+ 7,VTM,                  .
+ ,NTR,6                  .
+ 10,WTC,11B              .
+ ,UJ,                    .
+ DIVBAD:7,VTM,-1         . M7 = -1 (invalid group position <= 0)
+ 13,UJ,                  . return
+ ,END,

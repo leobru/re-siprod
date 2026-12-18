@@ -1,3 +1,14 @@
+C=======================================================================
+C     WRINUM - Emit a right-aligned node number inside an *HCH box.
+C
+C     Emits '*<N2>G<NUM>' (if K=0, top node) or '*<N2>G<NUM>.<K>' (if
+C     K>0, K-th child node) positioned near the right edge of a box of
+C     width O2.
+C
+C     Parameters:
+C       K (in) - 0 for top node, or 1..9 for child node index.
+C     Side effects: updates /WHO/, /KORT/.
+C=======================================================================
       subroutine WRINUM(K)
       integer NUM, IN1, IN2, K1, K2, K3, O1, O2, O3, W1, W2, P
       common /NUM/ NUM(2), IN1, IN2

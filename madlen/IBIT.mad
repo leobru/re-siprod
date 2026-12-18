@@ -1,0 +1,30 @@
+C=======================================================================
+C     IBIT - Read one 1-based bit from a 48-bit word.
+C
+C     Fortran signature:
+C       INTEGER FUNCTION IBIT(WORD, NBIT)
+C
+C     Parameters:
+C       WORD (in) - 48-bit word to inspect.
+C       NBIT (in) - 1-based bit position (1 = LSB bit 1, 48 = MSB).
+C
+C     Returns (in A):
+C       Fortran integer 0 or 1: ((WORD >> (NBIT - 1)) & 1).
+C
+C     Linked by SIPROD (called from RWINF).
+C=======================================================================
+ IBIT:,NAME,
+ ,STI,12                 . M12 = &NBIT; pop &WORD into A
+ ,ATI,11                 . M11 = &WORD
+ 11,XTA,                 . A = WORD
+ 12,XTS,                 . push WORD; A = NBIT
+ ,STI,12                 . M12 = NBIT; pop WORD into A
+ 12,ASN,64-1             . shift right by (NBIT - 1): bit -> bit 1
+ ,UTC,MASK1              .
+ ,AAX,                   . A &= 1 (isolate bit 1)
+ ,UTC,INT0               .
+ ,AOX,                   . OR with INT 0 (tag as Fortran integer)
+ 13,UJ,                  . return result in A
+ MASK1:,LOG,1            . bit-1 mask
+ INT0:,INT,0             . Fortran integer 0 (exponent = 64+40)
+ ,END,

@@ -1,3 +1,16 @@
+C=======================================================================
+C     TOKREZ - Parse column-boundary integer list after *ST or *SL.
+C
+C     Clears M(1..10) to blanks, then scans space-separated decimal
+C     integers from SC1 to I3 in /INS/, packing each integer as a
+C     single low byte into byte N of array M via RSYMB.
+C
+C     Parameters:
+C       M (out) - array receiving packed 1-byte column positions.
+C       N (out) - number of integer positions parsed.
+C     Side effects: updates /SCANER/.
+C     Errors: KLAIDA(61) if a non-digit token is encountered.
+C=======================================================================
       subroutine TOKREZ(M, N)
       integer SC1, SC2, SC3, INS, I1, I2, I3, M(10), B
       common /SCANER/ SC1, SC2, SC3

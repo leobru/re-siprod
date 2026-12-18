@@ -1,3 +1,14 @@
+C=======================================================================
+C     WRIMAK - Look up macro NRM bounds in /RMK/ for expansion (*nM).
+C
+C     Validates NRM <= M2 (number of defined macros), extracts the
+C     previous macro's end offset (0 if NRM=1) and macro NRM's end
+C     offset from 2-byte entries in /RMK/, and returns the 1-based
+C     start..end character range in /VIE/ (V1..V2).
+C
+C     Parameters: none (reads /NRM/, /MKR/, /RMK/; updates /VIE/).
+C     Errors: KLAIDA(92) if macro NRM has not been defined.
+C=======================================================================
       subroutine WRIMAK
       integer MKR, M1, M2, RMK, NRM, V1, V2
       common /MKR/ MKR(500), M1, M2

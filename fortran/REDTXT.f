@@ -1,3 +1,11 @@
+C=======================================================================
+C     REDTXT - Run the *RED formatted-text loop over punched cards.
+C
+C     Sets RUSIS=0 (card input) and invokes SPAUD up to 25000 times
+C     until SPAUD sets FIN=1 on encountering '*E'.
+C
+C     Parameters: none (updates /RUSIS/, reads /FIN/).
+C=======================================================================
       subroutine REDTXT
       integer FIN, REGIM, NUST, RUSIS
       common /FIN/ FIN
