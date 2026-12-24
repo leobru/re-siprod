@@ -7,7 +7,7 @@
 #   make toc        unused TOC (BEGTUR/WRITUR/ENDTUR/BEGPUS) harnesses
 #   make coverage   labels of static modules no regression case executes
 #   make compare-libs  compare with the older copy on disk 2048 (*LIBRARY:20)
-#   make clean      remove build/
+#   make clean      remove build/ and the decompiler scratch tree recovered/
 #
 # Needs dubna and dispak on PATH; the corpus test needs the besm6.github.io
 # wiki (WIKI=...), and is skipped if it is absent.
@@ -59,4 +59,4 @@ compare-libs:
 	tests/siprod/compare-libs.sh
 
 clean:
-	rm -rf build
+	rm -rf build recovered
